@@ -1006,9 +1006,32 @@
   /* 本文の幅をそろえる：頭の説明文（36em）・質問の一覧・手順の文（40em）が短く、右が空いた（BUBU「ここはなぜ」＝川崎市のページの頭）＝門④の上限 45em にそろえる */
   .page-top .lead, .qlist, .step > p, .step > .hint, .step > .plain, .info-list, .headline-sub { max-width: 45em; }
 }
+/* 601〜1023px（細くした窓・タブレット）も PC と同じ決まりに（2026-12-21 BUBU「レイアウトってこれ意図的？」＝絵が左に寄り、文が 40em で切れて右が空いていた）。枠＝1行45字（17px×45）＋左右の余白 */
+@media screen and (min-width: 601px) and (max-width: 1023px) {
+  .app { max-width: 832px; }
+  .illust img { margin-left: auto; margin-right: auto; }
+  .lockline span { word-break: keep-all; }
+  .points strong { word-break: auto-phrase; text-wrap: balance; } /* 「不／要」「な／し」と1字だけ折れない */
+  .page-top .lead, .qlist, .step > p, .step > .hint, .step > .plain, .info-list, .headline-sub, .sg-about > p { max-width: 45em; }
+}
+@media screen and (min-width: 761px) and (max-width: 1023px) {
+  .hero { grid-template-columns: minmax(0, 1fr) minmax(0, 300px); column-gap: 28px; }
+  .hero h1 { font-size: 32px; }
+  .about-site { display: grid; grid-template-columns: max-content minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .about-site > h2 { grid-column: 1; grid-row: 1 / span 10; margin: 0; white-space: nowrap; }
+  .about-site > :not(h2) { grid-column: 2; }
+  .about-site > p:first-of-type { margin-top: 0; }
+}
+/* 1字だけ次の行に落とさない（「確認す／る」「早／見表」・2026-12-21 BUBU「全部のページちゃんとみてみてね」）：文は最後の行を短くしすぎない・短い見出しや札は言葉の切れ目で折って行の長さをそろえる */
+@media screen {
+  .app :is(p, li, dd, td) { text-wrap: pretty; }
+  .flow3 strong, .flow3 li, .more-q a, .next-grid a strong, .next-grid a b, .fcard label, .points strong { word-break: auto-phrase; text-wrap: balance; }
+  .app tbody th { word-break: auto-phrase; }
+}
 /* ページの上へ戻るボタン（PC だけ・src/ui/totop.js が作る） */
 .to-top { display: none; }
-@media screen and (min-width: 1024px) {
+/* 2026-12-21 BUBU「PCのときは右下にTOPに戻るボタンつけて」＝窓を細くした PC（1023px 以下）で出ていなかった → マウスを使う機械なら 601px から出す */
+@media screen and (min-width: 1024px), screen and (min-width: 601px) and (hover: hover) and (pointer: fine) {
   .to-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; position: fixed; right: 28px; bottom: 28px; z-index: 50; width: 64px; height: 64px; border-radius: 50%; background: var(--ai, #1f4e79); color: #fff; text-decoration: none; font-size: 22px; line-height: 1; box-shadow: 0 4px 14px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
   .to-top .to-top-t { font-size: 12px; margin-top: 3px; letter-spacing: .05em; }
   .to-top.show { opacity: 1; visibility: visible; transform: none; }
