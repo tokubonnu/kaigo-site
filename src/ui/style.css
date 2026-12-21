@@ -633,6 +633,13 @@
   .sum-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
+/* ---------- せまいタブレット・細くした窓（〜760px）：字と絵を2列にすると字の列が細く、「この2／つ」「施設／を、」と折れた（2026-12-21 BUBU「なんか型崩れしてる？」）＝スマホと同じ1列に ---------- */
+@media screen and (max-width: 760px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "text" "badge" "cta" "art" "points"; }
+  .hero-art { margin: 28px 0 0; }
+  .hero-art img { max-width: 480px; margin: 0 auto; }
+}
+
 /* ---------- スマートフォン（〜600px）：画面の左右 20px・節の上下 36px・枠の内側 20px ---------- */
 @media screen and (max-width: 600px) {
   .app { padding-bottom: 32px; }
