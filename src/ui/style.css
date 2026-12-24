@@ -547,13 +547,20 @@
 
   /* ---- 広告の枠（中身がある時だけ出る） ---- */
   /* ページの頭の広告の表記（広告が出るページだけ・上の帯のすぐ下＝スマホでも最初の画面に入る）。字は本文の注と同じ 15px・濃い灰 */
-  .pr-note { margin: 0 0 4px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .pr-note { margin: 8px 0 4px; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
   .tool-end { border-top: 1px solid var(--rule); margin: 32px 0 16px; padding-top: 12px; font-size: 15px; color: var(--ink-2); text-align: center; }
   .tool-end p { margin: 0; }
   .ad-zone { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: var(--pad); margin: 0 0 20px; color: var(--ink-2); }
   .ad-zone h2 { font-size: 20px; }
   .ad-label { display: inline-block; margin: 0 0 .4em; font-size: 15px; background: var(--ink-2); color: #fff; padding: 0 .6em; border-radius: 2px; }
   .ad-disclosure { font-size: 15px; margin: 0 0 .6em; }
+  /* 段の終わりに入る広告の囲み（トップの「親の貯金が…」・2026-12-23）：段の見出しより小さい h3。上の出典のリンクから 32px 離す（押し間違い防止） */
+  .app .ad-in-step { margin: 32px 0 0; }
+  .app .ad-in-step .ad-label + h3 { margin: 0 0 8px; font-size: 19px; }
+  .ad-in-step > p { font-size: 16px; }
+  .ad-in-step > .ad-label, .ad-in-step > .ad-disclosure, .ad-in-step > .note { font-size: 15px; }
+  .ad-in-step > .ad-disclosure { margin: 12px 0 0; }
+  .ad-in-step > .note { margin: 8px 0 0; }
   .ad-slot { background: #fff; border: 1px dashed var(--field); border-radius: var(--r); min-height: 72px; padding: var(--pad); display: grid; place-items: center; font-size: 15px; }
   .ad-slot p { margin: 0; }
   .tool-back { border-top: 1px solid var(--rule); margin: 16px 0 20px; padding-top: 12px; }
