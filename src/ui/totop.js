@@ -18,3 +18,9 @@
     window.addEventListener('scroll', onScroll, { passive: true });
   });
 })();
+
+// 広告のリンクは別のタブで開く（計算の画面を残す・2026-12-24 BUBU「target=_blank」）。
+// A8 の広告コードは1字も変えない決まり＝HTML はそのまま、画面の側で開き方だけ付ける
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-ad] a[href]').forEach(function (a) { a.target = '_blank'; });
+});
