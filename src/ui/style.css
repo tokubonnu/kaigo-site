@@ -554,13 +554,33 @@
   .ad-zone h2 { font-size: 20px; }
   .ad-label { display: inline-block; margin: 0 0 .4em; font-size: 15px; background: var(--ink-2); color: #fff; padding: 0 .6em; border-radius: 2px; }
   .ad-disclosure { font-size: 15px; margin: 0 0 .6em; }
-  /* 段の終わりに入る広告の囲み（トップの「親の貯金が…」・2026-12-23）：段の見出しより小さい h3。上の出典のリンクから 32px 離す（押し間違い防止） */
-  .app .ad-in-step { margin: 32px 0 0; }
-  .app .ad-in-step .ad-label + h3 { margin: 0 0 8px; font-size: 19px; }
-  .ad-in-step > p { font-size: 16px; }
-  .ad-in-step > .ad-label, .ad-in-step > .ad-disclosure, .ad-in-step > .note { font-size: 15px; }
-  .ad-in-step > .ad-disclosure { margin: 12px 0 0; }
-  .ad-in-step > .note { margin: 8px 0 0; }
+  /* 段の終わりに入る広告の囲み（トップの「親の貯金が…」・2026-12-23）：段の見出しより小さい h3。上の出典のリンクから 32px 離す（押し間違い防止）
+     2026-12-24：左に文・右に絵とボタン（760px 以下は縦）・下の段に添え書きと報酬の表記。「広告」の札は左上の角。札と下の段は、囲みの内側の空きを打ち消して端まで（.road-head と同じ作り） */
+  .app .ad-in-step { margin: 32px 0 0; --ad-pad: 20px; padding: var(--ad-pad); background: var(--paper); position: relative; }
+  .app .ad-in-step > .ad-label { display: table; margin: calc(-1 * var(--ad-pad)) 0 16px calc(-1 * var(--ad-pad)); padding: 2px 14px; border-radius: 0 0 var(--r) 0; }
+  .ad-main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 36px; row-gap: 24px; align-items: center; }
+  .app .ad-in-step h3 { margin: 0 0 8px; font-size: 20px; }
+  .ad-in-step .ad-text p { margin: 0; font-size: 16px; word-break: auto-phrase; text-wrap: balance; }
+  .ad-above span { display: inline-block; }
+  .ad-ways { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; }
+  .ad-ways li { margin: 0; padding: 2px 14px; border: 1px solid var(--ai); border-radius: 999px; color: var(--ai); font-size: 15px; }
+  .ad-art { margin: 0 0 12px; }
+  .ad-art img { display: block; width: 100%; height: auto; }
+  .ad-in-step .ad-above { margin: 0 0 8px; font-size: 15px; line-height: 1.6; text-align: center; word-break: auto-phrase; text-wrap: balance; }
+  .ad-in-step .ad-slot { display: block; place-items: normal; min-height: 0; padding: 0; border: 0; background: transparent; } /* place-items を戻す＝残すと新しい Chrome でボタンが字の幅に縮む */
+  /* A8 の文のリンクをボタンの形に（広告コードは変えない）。表示を数える 1×1 の画像は消さずに、囲みの右下の角へ */
+  .ad-in-step [data-ad] a { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 8px 16px; border-radius: var(--r); background: var(--ai); color: #fff; font-size: 18px; font-weight: 700; line-height: 1.5; text-decoration: none; }
+  .ad-in-step [data-ad] a::after { content: ""; flex: none; width: 9px; height: 9px; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); }
+  .ad-in-step [data-ad] a:hover { background: var(--ai-deep); color: #fff; }
+  .ad-in-step [data-ad] img { position: absolute; right: 0; bottom: 0; }
+  .ad-foot { margin: 24px calc(-1 * var(--ad-pad)) calc(-1 * var(--ad-pad)); padding: 20px var(--ad-pad); background: var(--surface); border-top: 1px solid var(--rule); }
+  .ad-in-step .ad-foot p { margin: 0; max-width: 45em; font-size: 15px; line-height: 1.75; word-break: auto-phrase; text-wrap: pretty; }
+  .ad-in-step .ad-foot p + p { margin-top: 8px; }
+  @media (min-width: 761px) { .app .ad-in-step { --ad-pad: 32px; } }
+  @media (max-width: 760px) {
+    .ad-main { grid-template-columns: minmax(0, 1fr); }
+    .ad-act { width: 100%; max-width: 420px; margin: 0 auto; }
+  }
   .ad-slot { background: #fff; border: 1px dashed var(--field); border-radius: var(--r); min-height: 72px; padding: var(--pad); display: grid; place-items: center; font-size: 15px; }
   .ad-slot p { margin: 0; }
   .tool-back { border-top: 1px solid var(--rule); margin: 16px 0 20px; padding-top: 12px; }
