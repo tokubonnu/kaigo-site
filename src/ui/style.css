@@ -577,6 +577,8 @@
   .ad-in-step .ad-foot p { margin: 0; max-width: 45em; font-size: 15px; line-height: 1.75; word-break: auto-phrase; text-wrap: pretty; }
   .ad-in-step .ad-foot p + p { margin-top: 8px; }
   @media (min-width: 761px) { .app .ad-in-step { --ad-pad: 32px; } }
+  /* 下の段＝短い1行を真ん中に（右だけ空けない・2026-12-24 BUBU「空いてるの」。報酬の1文は外した＝「広告」の札とページの頭の表記で足りる・BUBU「わざわざ書かないとだめなの」） */
+  @media (min-width: 761px) { .ad-in-step .ad-foot p { max-width: none; text-align: center; } }
   @media (max-width: 760px) {
     .ad-main { grid-template-columns: minmax(0, 1fr); }
     .ad-act { width: 100%; max-width: 420px; margin: 0 auto; }
