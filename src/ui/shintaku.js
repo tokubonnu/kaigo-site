@@ -1,6 +1,6 @@
 // 家族信託の費用（kazoku-shintaku-hiyou.html）：信託する財産の金額と公正証書にするかから、3つの道（全部自分で／登記だけ頼む／全部頼む）の額と内訳を出す。
 // 計算は src/calc/shintaku.js（ShintakuCalc）。外へは何も送らない・保存もしない。
-// 期限（土地の登記の税 0.3% は 2029-03-31 まで）を過ぎたら、計算と data-until の所を隠し、data-stopped の所を出す。
+// 期限（土地の登記の税 0.3% は 2029-03-31 まで）を過ぎたら、計算と data-until の所を隠し、data-stopped の所に文（STOPPED）を入れて出す。
 (function () {
   'use strict';
   var S = window.ShintakuCalc;
@@ -8,11 +8,13 @@
   var out = document.getElementById('st-result');
   if (!S || !box || !out) return;
 
+  // 止まった日から出す文。その日が来るまで HTML に文を書かない（2026-12-24：隠しておいても、文字だけ読む検索や AI は今の話として拾う）
+  var STOPPED = '土地の登記の税の軽減（2029年3月31日まで）が終わったため、このページの額は確かめ直しています。';
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   if (S.expired(new Date())) {
     // h2 と計算の段は CSS で display を決めている＝hidden だけでは消えない。style でも消す
     $$('[data-until]').forEach(function (e) { e.hidden = true; e.style.display = 'none'; });
-    $$('[data-stopped]').forEach(function (e) { e.hidden = false; });
+    $$('[data-stopped]').forEach(function (e) { e.textContent = STOPPED; e.hidden = false; });
     return;
   }
 

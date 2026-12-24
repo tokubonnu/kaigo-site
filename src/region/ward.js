@@ -51,6 +51,8 @@
     return '';
   }
 
+  // 止まった日から出す文。その日が来るまで HTML に文を書かない（2026-12-24：隠しておいても、文字だけ読む検索や AI は今の話として拾う）
+  var STOPPED = '介護保険の料金の見直し（2027年4月）を確かめているところで、今は目安を出していません。';
   function expired(data, today) {
     var d = today || new Date();
     var s = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
@@ -67,7 +69,7 @@
     var stopped = expired(data, new Date());
     if (stopped) {
       Array.prototype.forEach.call(doc.querySelectorAll('[data-until]'), function (e) { e.hidden = true; });
-      Array.prototype.forEach.call(doc.querySelectorAll('[data-stopped]'), function (e) { e.hidden = false; });
+      Array.prototype.forEach.call(doc.querySelectorAll('[data-stopped]'), function (e) { e.textContent = STOPPED; e.hidden = false; });
     }
     function update() {
       var r = K.parseAmount(inp.value, 'yen');
@@ -93,5 +95,5 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   }
 
-  return { countWithin: countWithin, roomsWithin: roomsWithin, lineFor: lineFor, expired: expired, man: man };
+  return { STOPPED: STOPPED, countWithin: countWithin, roomsWithin: roomsWithin, lineFor: lineFor, expired: expired, man: man };
 });

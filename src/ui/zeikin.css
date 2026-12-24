@@ -1,0 +1,216 @@
+/* 親の介護で、税金は戻る？（modoru-zeikin.html）だけの足し（2026-12-24）。
+   色・字の大きさ・空き・囲みは style.css の物をそのまま使う。ここは「横に2つ」「表をスマホで読む形」「印刷の紙」だけ。
+   画面の決まり＝design_note_20261016.md §5・§6 */
+@media screen {
+  /* 頭の答え：額だけ大きく（字と同じ行に置く＝「年間約4万〜9万円、税金が軽くなる…」が1つの文のまま） */
+  .zk-big { font-family: var(--sans); font-size: 36px; line-height: 1.35; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .app .answer .zk-kotae { display: block; margin: 0 0 12px; font-size: 20px; line-height: 1.7; }
+  .app .answer .zk-kotae > span { display: block; }
+
+  /* 横に並ぶ2つ（おむつの2つの札） */
+  .zk-two { list-style: none; padding: 0; margin: var(--box-gap) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .zk-two > li { padding: var(--pad); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); font-weight: 700; line-height: 1.7; }
+
+  /* 質問の選び肢：PC とタブレットは2つずつ。奇数の時、最後の1つは横いっぱい */
+  .zk-opts { display: grid; gap: 8px 12px; }
+  .zk-opts .tk-opt { margin: 0; }
+  .app .tk-group .zk-ato { margin: 12px 0 0; font-size: 16px; }
+  .tk-group legend .zk-mae { font-size: 16px; color: var(--ink); line-height: 1.7; } /* 何のために聞くか＝質問の前に1行 */
+  .app .tk-group .zk-dake { margin: 0; font-size: 16px; }
+  .app .zk-sono > .sub { margin: 8px 0 0; }
+  .zk-sono { grid-column: 1 / -1; }
+  .zk-sono .tk-opt { margin: 0; }
+  .app .zk-sono details.fold { border-top: 0; margin: 4px 0 0; }
+  .zk-sono details.fold[open] { padding-bottom: 0; }
+  .zk-sono details p { margin: 0; }
+  .app #zk-q-cost > .fcard:last-child { border-bottom: 0; padding-bottom: 0; }
+  #zk-go { margin-top: 32px; }
+  #zk-go[hidden] { display: none; } /* .tool-actions の display に負けないように */
+  .zk-keisan { border-color: var(--kaki); }
+  .zk-keisan:hover { border-color: var(--kaki-deep); }
+  .app .tk-group .ftext > .sub { margin: 0; } /* 質問の添え書きの空き（上 4px）が、欄の添え書きにも付いていた */
+
+  /* 答えの表と早見表。額は「〜」の後だけで折る（.zk-s＝折らない1つの塊） */
+  .app .zk-s { display: inline-block; white-space: nowrap; font-weight: inherit; color: inherit; } /* tk-pt＝折り方の部品（orikata.js）が中に印を入れない名前。字の太さと色は周りのまま */
+  .zk-tbl thead td { background: var(--surface); }
+  .zk-tbl :is(th, td) { vertical-align: middle; }
+  .zk-soe { display: block; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+  .zk-tbl tbody td { text-align: right; }
+  .zk-tbl .zk-sum { font-weight: 700; color: var(--ai); background: var(--result); }
+  .app .zk-notes { margin: var(--box-gap) 0; padding-left: 18px; } /* すぐ上の注（.note-list＝15px×1.2em）と、字の左の線をそろえる */
+  .zk-notes li + li { margin-top: .6em; }
+  .app h3.zk-cards-h { margin-top: 48px; }
+  .app .kw-list.zk-cards { margin-top: 16px; }
+  .zk-cards .kw-row h4 { margin: 0 0 12px; font-size: 18px; color: var(--ai); }
+  .zk-cards dl { margin: 0; }
+  .zk-cards dt { font-size: 15px; color: var(--ink-2); line-height: 1.6; }
+  .zk-cards dd { margin: 0; font-weight: 700; }
+  .zk-cards dd + dt { margin-top: 12px; }
+  .app .zk-cards .kw-row > p { margin: 12px 0 0; padding-top: 12px; border-top: 1px solid var(--rule); font-size: 16px; }
+  .kw-list.zk-cards > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .app .zk-print { margin: 32px 0 0; }
+  .zk-zero .headline { font-size: 26px; }
+  .app .zk-zero > :last-child { margin-bottom: 0; }
+
+  /* 医療費控除に入る物：字と、藍の濃さ（多く使えるほど濃い）の両方で分ける。一緒に使う時だけ＝サイトの「まだ決まらない」の茶 */
+  .zk-ryou td { font-weight: 700; }
+  .zk-ryou .zk-zenbu { background: var(--ai-line); color: var(--ink); }
+  .zk-ryou .zk-hanbun { background: var(--result); color: var(--ai-deep); }
+  .zk-ryou .zk-issho { background: var(--cha-bg); color: var(--cha); }
+  .zk-ryou .zk-nashi { background: var(--surface); color: var(--ink-2); }
+
+  /* 電話で言う文＝そのまま読めるように、囲んで大きめに */
+  .app .zk-iu { margin: var(--box-gap) 0; padding: 20px; background: var(--paper); border: 1.5px solid var(--ai); border-radius: var(--r); font-size: 18px; font-weight: 700; line-height: 1.7; }
+  .app #zk-iku > li > h3 { margin-bottom: 8px; }
+  .app #zk-iku > li > .zk-hoka { margin: var(--box-gap) 0 0; }
+  .app #zk-iku > li > :last-child { margin-bottom: 0; }
+  .app .zk-e { margin: var(--box-gap) 0 0; }
+  .app .zk-kochira { margin: var(--box-gap) 0 0; font-weight: 700; }
+
+  /* 電話：押せる高さ 44px 以上 */
+  .zk-tel td { padding-top: 0; padding-bottom: 0; }
+  .zk-tel td a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .zk-tel th { vertical-align: middle; }
+  .zk-tel tbody th { white-space: nowrap; }
+  .zk-nen :is(th, td) { text-align: center; }
+}
+@media screen and (min-width: 601px) {
+  .zk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zk-opts > .tk-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .zk-ryou { table-layout: fixed; }
+  .zk-ryou thead th:first-child { width: 58%; }
+  .zk-kijun, .zk-tel { table-layout: fixed; }
+}
+@media screen and (min-width: 901px) {
+  .zk-form .fcard:not(:has(.ficon)) { grid-template-columns: minmax(0, 1fr) 278px; } /* 添え書きの行を長くする（途中で早く折れて右が空いた） */
+}
+@media screen and (min-width: 901px) {
+  .zk-tbl { table-layout: fixed; }
+  .zk-kekka .zk-tbl thead td { width: 27%; }
+  .zk-hayami thead th:first-child { width: 19%; }
+  .zk-hayami :is(th, td) { text-align: center; }
+  .zk-hayami tbody td { text-align: center; }
+}
+@media screen and (min-width: 601px) and (max-width: 900px) {
+  #zk-q-band-work .tk-name { font-feature-settings: "palt"; letter-spacing: -.04em; }
+  #zk-q-band-work .tk-opt { gap: 8px; padding-left: 10px; padding-right: 8px; } /* 「9万9,000円〜23万7,000円未満」を1行に */
+}
+@media screen and (min-width: 901px) and (max-width: 1023px) {
+  .app .zk-kekka .zk-tbl { font-size: 15px; } /* 答えの表と、答えの中に出す早見表：この幅だけ列が細い */
+  .app .zk-kekka .zk-tbl :is(th, td) { padding-left: 4px; padding-right: 4px; }
+}
+@media screen and (max-width: 600px) {
+  .zk-big { font-size: 28px; }
+  .app .answer .zk-kotae { font-size: 18px; }
+  .zk-two { grid-template-columns: minmax(0, 1fr); }
+  /* 最初の画面：題・額・ボタンまでを、360×660 の1枚に入れる。スマホでは箱の枠を外して字の行を長くし（質問の囲みと同じ考え）、藍の線は額の塊にだけ付ける。題は1行に */
+  .crumb:has(+ .zk-dai) { margin-top: 4px; }
+  .zk-dai { padding-top: 16px; }
+  .zk-dai h1 { font-size: clamp(24px, 7.1vw, 27px); line-height: 1.35; letter-spacing: 0; margin-bottom: 4px; }
+  .zk-dai .lead { line-height: 1.55; }
+  .app .zk-dai + main > .answer.zk-top:first-child { margin: 42px 0 0; padding: 0; background: transparent; border: 0; }
+  .app .zk-top .zk-kotae { margin-bottom: 16px; padding-left: 14px; border-left: 4px solid var(--ai); font-size: 17px; line-height: 1.5; letter-spacing: 0; }
+  .app .zk-top > p { margin: 4px 0 0; line-height: 1.55; }
+  .app .zk-top > .hero-cta { margin-top: 18px; }
+  .app .zk-top .btn-cta { min-height: 56px; }
+  .app .zk-top > .note { margin-top: 12px; }
+  .zk-zero .headline { font-size: 22px; }
+
+  .zk-dan { display: block; }
+  /* 「訪問看護などが」「（特別養護老人ホーム）の」が、どちらも1行に入る幅と字の大きさ */
+  .zk-ryou { table-layout: fixed; font-size: 15px; font-feature-settings: "palt"; }
+  .zk-ryou thead th:first-child { width: 60%; }
+  /* 番号の札の中の電話の表は、左の端まで広げる（番号の右が切れた） */
+  .app #zk-iku > li > details { margin-left: -48px; }
+  /* 横浜の電話：3列だと番号どうしが重なる＝区を帯にして、下に番号を2つ */
+  .zk-tel { font-size: 15px; table-layout: fixed; }
+  .zk-tel3, .zk-tel3 :is(thead, tbody) { display: block; }
+  .zk-tel3 { border: solid var(--rule); border-width: 1px 0 0 1px; }
+  .zk-tel3 tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zk-tel3 tr > :first-child { grid-column: 1 / -1; }
+  .zk-tel3 thead tr > :first-child { display: none; } /* 下の帯がもう「鶴見区」…＝「区」だけの行は要らない */
+  .app .zk-tel3 :is(th, td) { border-width: 0 1px 1px 0; }
+  .zk-tel3 tbody th { padding-top: 6px; padding-bottom: 6px; }
+}
+@media screen and (max-width: 900px) {
+  /* 4〜5列の表は、行ごとに1つの塊にする：帯＝行の名前、下に「列の名前　額」を1行ずつ（横に動かさなくても全部読める） */
+  .zk-tbl, .zk-tbl :is(caption, tbody, tr, tbody th) { display: block; }
+  .zk-tbl thead { display: none; }
+  .zk-tbl tbody { border: solid var(--rule); border-width: 0 1px 1px; }
+  .zk-tbl tbody :is(th, td) { border: 0; border-top: 1px solid var(--rule); padding: 10px 12px; }
+  .zk-tbl tbody td { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; }
+  .zk-gaku { flex: none; max-width: calc(100% - 92px); }
+  .zk-tbl tbody td::before { content: attr(data-k) "\A" attr(data-soe); white-space: pre-line; flex: 0 1 auto; min-width: 0; word-break: keep-all; font-feature-settings: "palt"; text-align: left; font-weight: 400; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .zk-tbl tbody td:not([data-soe]):before, .zk-tbl tbody td[data-soe=""]::before { content: attr(data-k); }
+  .zk-tbl tbody .zk-sum::before { font-weight: 700; color: var(--ink); }
+  .zk-hayami tbody th::after { content: attr(data-k); display: block; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+  .zk-hayami tbody td { font-weight: 700; }
+  /* 年の表：横5列を、縦5行に */
+  .zk-nen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+  .zk-nen :is(thead, tbody, tr, th, td, caption) { display: block; }
+  .zk-nen caption { grid-column: 1 / -1; }
+  .zk-nen :is(th, td) { border-bottom: 0; }
+  .zk-nen td { border-left: 0; }
+}
+
+@media screen and (min-width: 1024px) {
+  /* 「多くて約1万1,000円」が1行に入る幅に */
+  .zk-kekka .zk-tbl thead td { width: 23%; }
+  .app .zk-kekka .zk-tbl :is(th, td) { padding-left: 8px; padding-right: 8px; }
+  .app .zk-kekka .zk-hayami :is(th, td) { padding-left: 4px; padding-right: 4px; }
+}
+
+/* 印刷の紙（A4・1枚をねらう） */
+@media print {
+  .sheet .zk-s { display: inline-block; white-space: nowrap; }
+  .sheet .zk-tbl { font-size: 10pt; }
+  .sheet .zk-tbl caption { text-align: left; font-weight: 600; margin-bottom: .3em; }
+  .sheet .zk-soe { display: block; font-weight: 400; font-size: 9pt; }
+  .sheet .zk-tbl tbody td { text-align: right; white-space: nowrap; }
+  .sheet .zk-sum { font-weight: 700; }
+  .sheet :is(.note-list, .zk-notes) { margin: .4em 0; padding-left: 1.3em; font-size: 9.5pt; }
+  .sheet .zk-cards { list-style: none; margin: .4em 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet .zk-cards li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .sheet .zk-cards li { border: 1px solid #777; border-radius: 4px; padding: 8px 10px; }
+  .sheet .zk-cards h4 { margin: 0 0 .3em; font-size: 10.5pt; color: #000; }
+  .sheet .zk-cards dl { margin: 0; display: grid; grid-template-columns: 5.6em 1fr; font-size: 9.5pt; }
+  .sheet .zk-cards dd { margin: 0; }
+  .sheet .zk-cards p { margin: .4em 0 0; font-size: 9.5pt; }
+  .sheet .zk-iku { margin: .3em 0; padding-left: 1.6em; }
+  .sheet .zk-iku li { margin: 0 0 .5em; }
+  .sheet .zk-iku p { margin: 0; font-size: 9.5pt; }
+  .sheet .zk-hayami tbody td, .sheet .zk-hayami th { text-align: center; }
+  .sheet :is(.assume, .zk-kochira) { margin: .5em 0; font-size: 10pt; }
+}
+
+/* この幅の時だけ、短い文の1行目の右が 7字ほど空く所：字の間を少しだけ広げる（言葉のまとまりは割らない） */
+@media screen and (min-width: 380px) and (max-width: 409px) {
+  .ftext:has(> label[for="zk-d"]) > .sub { letter-spacing: .05em; }
+}
+@media screen and (min-width: 420px) and (max-width: 440px) {
+  .sources li:has(a[href*="shotoku/05/32"]) { letter-spacing: .035em; }
+}
+
+/* 検品の直し（2026-12-24 夜） */
+@media screen {
+  .zk-cap { font-weight: 400; }
+  .zk-opts .tk-name > .sub { display: block; margin: 0; font-size: 15px; line-height: 1.5; }
+}
+@media screen and (max-width: 600px) {
+  /* 横浜市の電話：番号の上に、何の電話かを小さく付ける（送ると、左右のどちらか分からなくなった）。頭の行は要らなくなる */
+  .zk-tel3 thead { display: none !important; }
+  .app .zk-tel3 td { padding: 8px; }
+  /* 川崎市の基準の表：印の説明が長いので、左の見出しを1段上に（横に切れていた） */
+  .zk-notes li { font-size: 16px; }
+  .zk-kijun3, .zk-kijun3 :is(thead, tbody) { display: block; }
+  .zk-kijun3 tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zk-kijun3 tr > :first-child { grid-column: 1 / -1; }
+  .zk-kijun3 { border: solid var(--rule); border-width: 1px 0 0 1px; }
+  .app .zk-kijun3 :is(th, td) { border-width: 0 1px 1px 0; }
+  .zk-tel3 td::before { content: attr(data-k); display: block; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+}
+@media screen and (min-width: 761px) {
+  .zk-hayami thead th:first-child { width: 15%; }
+  .app .zk-hayami :is(th, td) { padding-left: 6px; padding-right: 6px; letter-spacing: -.02em; }
+  .app .zk-hayami thead th { letter-spacing: -.04em; }
+}

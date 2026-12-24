@@ -1,6 +1,6 @@
 // 特養の月の費用（tokuyo-hiyou.html）：選んだ部屋の型・要介護度・負担の割合・段階から、月の額と内訳を出す。
 // 計算は src/calc/hiyou.js（HiyouCalc）。外へは何も送らない・保存もしない。
-// 期限（2027年4月の介護報酬の見直し）を過ぎたら、計算と data-until の所（頭の答え・早見表）を隠し、data-stopped の所を出す。
+// 期限（2027年4月の介護報酬の見直し）を過ぎたら、計算と data-until の所（頭の答え・早見表）を隠し、data-stopped の所に文（STOPPED）を入れて出す。
 (function () {
   'use strict';
   var H = window.HiyouCalc;
@@ -8,11 +8,13 @@
   var out = document.getElementById('hy-result');
   if (!H || !box || !out) return;
 
+  // 止まった日から出す文。その日が来るまで HTML に文を書かない（2026-12-24：隠しておいても、文字だけ読む検索や AI は今の話として拾う）
+  var STOPPED = '2027年4月に介護の料金が見直されたため、このページの額は確かめ直しています。';
   function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
   if (H.expired(new Date())) {
     // h2 と PC の計算の段は CSS で display を決めている＝hidden だけでは消えない。style でも消す
     $$('[data-until]').forEach(function (e) { e.hidden = true; e.style.display = 'none'; });
-    $$('[data-stopped]').forEach(function (e) { e.hidden = false; });
+    $$('[data-stopped]').forEach(function (e) { e.textContent = STOPPED; e.hidden = false; });
     return;
   }
 
@@ -57,7 +59,7 @@
     var need = ['hy-room', 'hy-level', 'hy-rate', 'hy-stage'].concat(needKazei() ? ['hy-kazei'] : []).concat(needNenkin() ? ['hy-nenkin'] : []);
     var left = need.filter(function (n) { return !val(n); }).length;
     if (left) {
-      out.innerHTML = '<p class="wait">' + need.length + 'つとも選ぶと、月の額が出ます。（あと' + left + 'つ）</p>';
+      out.innerHTML = '<p class="wait"><span class="wait-in">' + need.length + 'つとも選ぶと月の額が出ます。（あと' + left + 'つ）</span></p>';
       return;
     }
     var m = H.monthly({ room: val('hy-room'), level: val('hy-level'), rate: Number(rate), stage: val('hy-stage'), kazei: val('hy-kazei'), nenkin: val('hy-nenkin'), other: num(document.getElementById('hy-other').value) });

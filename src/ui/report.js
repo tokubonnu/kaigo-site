@@ -93,7 +93,7 @@
     h.push('</dl>');
     if (m.unknown.length) {
       h.push('<p class="warn"><strong>未確認の費用：' + m.unknown.length + '件（' +
-        m.unknown.map(function (u) { return esc(u.label); }).join('、') +
+        m.unknown.map(function (u) { return esc(u.label.replace(/（[^）]*）$/, '')); }).join('、') +
         '）。</strong>その分が加わると、実際の支払いは高くなる場合があります。</p>');
     }
     if (withHousehold && x.ev.ready) {
@@ -110,7 +110,7 @@
     var ev = x.ev, h = [];
     h.push('<h3>' + esc(x.f.name) + '</h3>');
     if (!ev.ready) {
-      h.push('<p class="warn">' + ev.blockers.map(planBlockerText).join('・') + 'を入れると、ここに結果が出ます。</p>');
+      h.push('<p class="warn">' + ['entry', 'income', 'quote', 'funds'].filter(function (b) { return ev.blockers.indexOf(b) >= 0; }).map(planBlockerText).join('・') + 'を入れると、<span class="kin">ここに</span>結果が出ます。</p>');
       return h.join('');
     }
     var cond = ev.knownOnly ? '<p class="cond"><strong>今分かっている費用だけで出した期間です。</strong></p>' : '';
@@ -218,7 +218,7 @@
   // 「もう少し細かく計算する」の中に出す、今の答えの短い控え（入れながら上まで戻らずに済むように）
   function budgetEcho(input) {
     var b = K.budget(input.household);
-    if (!b.ready) return '上の2つを入れると、ここに金額が出ます。';
+    if (!b.ready) return '手取りと「介護に使えるお金」を入れると、ここに金額が出ます。';
     if (b.state === 'initial_short') return '入居時の支払いが' + yenMan(b.initialShort) + '足りません。';
     var mid = budgetMid(input, b);
     var v = b.otherKnown ? mid.cap : mid.careTotal;
@@ -265,7 +265,7 @@
     return y + '年' + (m ? (breakable ? '<wbr>' : '') + m + 'か月' : '');
   }
   function savingsTableBlock(t) {
-    var h = ['<table class="tbl quick"><caption>貯金で払える期間</caption><thead><tr><th scope="col">貯金 ／<wbr>毎月<wbr>足りない額</th>'];
+    var h = ['<table class="tbl quick"><caption>貯金で払える期間</caption><thead><tr><th scope="col">貯金／<wbr>毎月<wbr>足りない額</th>'];
     t.shorts.forEach(function (s) { h.push('<th scope="col">月' + s + '<wbr>万円</th>'); }); // 狭い画面でも字が重ならないよう、折れ目を置く
     h.push('</tr></thead><tbody>');
     t.rows.forEach(function (r) {
@@ -317,18 +317,18 @@
       var it = (f.items && f.items[def.key]) || { inclusion: 'unknown' };
       if (it.inclusion === 'included') return '月額に含む';
       if (it.inclusion === 'separate') {
-        if (it.amount === null || it.amount === undefined) return '<span class="unk">別料金・金額はまだ不明</span>' + (forStaff ? '<span class="fill">月　　　　円</span>' : '');
+        if (it.amount === null || it.amount === undefined) return '<span class="unk">別料金・金額はまだ不明</span>' + (forStaff ? '<span class="fill"><span class="fill-en"><span>月</span><span>円</span></span></span>' : '');
         var s = '別料金 ' + yen(it.amount) + (def.unit === 'visit' ? '／回 × ' + (it.visits === null || it.visits === undefined ? '<span class="unk">回数はまだ不明</span>' : it.visits + '回') : '');
         if (it.amountHigh && it.amountHigh > it.amount) s += '〜' + yen(it.amountHigh);
         if (it.certainty === 'provisional') s += ' <span class="prov">（仮に入れた額）</span>';
         return s;
       }
-      return '<span class="unk">まだ不明</span>' + (forStaff ? '<span class="fill">含む ・ 別料金 月　　　円</span>' : '');
+      return '<span class="unk">まだ不明</span>' + (forStaff ? '<span class="fill"><span class="fill-l">含む ・ 別料金</span><span class="fill-en"><span>月</span><span>円</span></span></span>' : '');
     }
     h.push('<tr><td>見積書の月額（税込）</td>');
     input.facilities.forEach(function (f) { h.push('<td>' + (f.monthlyQuote === null || f.monthlyQuote === undefined ? '<span class="unk">まだ不明</span>' : yen(f.monthlyQuote)) + '</td>'); });
     h.push('</tr><tr><td>入居時にまとめて払うお金</td>');
-    input.facilities.forEach(function (f) { h.push('<td>' + (f.entryFee === null || f.entryFee === undefined ? '<span class="unk">まだ不明</span>' + (forStaff ? '<span class="fill">　　　　円</span>' : '') : yen(f.entryFee)) + '</td>'); });
+    input.facilities.forEach(function (f) { h.push('<td>' + (f.entryFee === null || f.entryFee === undefined ? '<span class="unk">まだ不明</span>' + (forStaff ? '<span class="fill"><span class="fill-en"><span></span><span>円</span></span></span>' : '') : yen(f.entryFee)) + '</td>'); });
     h.push('</tr><tr><td>見積もりの日付</td>');
     input.facilities.forEach(function (f) { h.push('<td>' + (f.quoteDate ? esc(f.quoteDate) : '<span class="unk">未記入</span>') + '</td>'); });
     h.push('</tr>');
@@ -349,7 +349,7 @@
   function renderScreen(input) {
     var r = build(input);
     var h = [];
-    h.push('<section class="res-sec"><h2>① 毎月、いくらかかる？</h2>');
+    h.push('<section class="res-sec"><h2>① 毎月いくらかかる？</h2>');
     r.facs.forEach(function (x) { h.push('<div class="card">' + monthlyBlock(x, true) + capCompareBlock(x, input) + '</div>'); });
     h.push(compareBlock(r));
     h.push('</section>');

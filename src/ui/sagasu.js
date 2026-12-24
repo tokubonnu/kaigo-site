@@ -75,7 +75,7 @@
     if (citySel.value) a.push('city=' + citySel.value);
     else if (prefSel.value !== '') a.push('pref=' + index.prefs[Number(prefSel.value)][1][0][0].slice(0, 2));
     if (kindSel.value) a.push('kind=' + kindSel.value);
-    if (window.history && history.replaceState) history.replaceState(null, '', a.length ? '#' + a.join('&') : location.pathname);
+    if (window.history && history.replaceState) history.replaceState(history.state, '', a.length ? '#' + a.join('&') : location.pathname);
   }
   function applyHash() {
     var q = readHash();
@@ -85,6 +85,44 @@
     else if (/^\d{2}$/.test(q.pref || '')) index.prefs.forEach(function (x, i) { if (x[1][0][0].slice(0, 2) === q.pref) p = i; });
     if (p >= 0) prefSel.value = String(p);
     fillCities(p, p >= 0 ? code : '');
+  }
+
+  /* ---------- 着く場所（2026-12-25） ---------- */
+  // ほかのページから市区町村を選んだ形で来た人は、件数の見出しに着く（頭の「国の事業所検索は利用できません」で画面が埋まり、壊れて見えた）。種類だけなら、選ぶ所に着く。
+  //  ・自分で選んだ時は動かさない　・読む人が先に触ったら、もう動かさない
+  //  ・再読み込みと「戻る」は、前に見ていた所に戻す（一覧は後から出るので、ブラウザ任せだと途中で止まる）。場所は、このページの履歴の中（history.state）にだけ置く
+  var LAND = 16;            // 見出しの上に残す空き
+  var tsuku = '', fureta = false, modoru = null, modoruN = 0, deteru = 0;   // modoruN＝前に「もっと見る」で開いていた数・deteru＝今出している数
+  function eki(q) { return /^\d{6}\+?$/.test(q.city || '') && SHORT[q.kind] ? 'city' : q.city || q.pref || SHORT[q.kind] ? 'erabu' : ''; }
+  function chaku() {
+    if (!tsuku || fureta) return;
+    var y;
+    if (modoru !== null) y = modoru;
+    else {
+      var e = tsuku === 'city' ? $('sg-head') || out : $('h-find') || out;
+      y = e.getBoundingClientRect().top + window.pageYOffset - LAND;
+    }
+    window.scrollTo(0, Math.max(0, y));
+  }
+  // 一覧が出た後も、絵や字の組み直しで上の高さが変わる＝少しの間だけ合わせ直す
+  function tsuita() {
+    chaku();
+    [60, 200, 500, 1000].forEach(function (ms) { setTimeout(chaku, ms); });
+    setTimeout(function () { tsuku = ''; }, 1100);
+  }
+  function tsukuJunbi() {
+    var nav = window.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null;
+    var back = nav && /^(reload|back_forward)$/.test(nav.type), st = window.history && history.state;
+    tsuku = eki(readHash());
+    if (back) { modoru = st && typeof st.sgY === 'number' ? st.sgY : null; if (modoru === null) tsuku = ''; else { tsuku = tsuku || 'erabu'; modoruN = Number(st.sgN) || 0; } }
+    if (tsuku === 'city') out.innerHTML = '<p class="sg-wait" aria-live="polite">読み込んでいます…</p>';
+    ['wheel', 'touchstart', 'mousedown', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { fureta = true; }, { passive: true, once: true }); });
+    chaku();
+    var ato = 0;
+    window.addEventListener('scroll', function () {
+      if (ato) clearTimeout(ato);
+      ato = setTimeout(function () { if (window.history && history.replaceState) history.replaceState({ sgY: Math.round(window.pageYOffset), sgN: deteru }, '', location.href); }, 400);
+    }, { passive: true });
   }
 
   /* ---------- 一覧 ---------- */
@@ -101,13 +139,15 @@
       '<p class="sg-name">' + esc(r[2]) + (tag ? ' <span class="sg-tag">' + esc(tag) + '</span>' : '') + '</p>' +
       '<p class="sg-addr"><span>' + esc(addr) + '</span>' + (cap ? '<span class="sg-cap">' + (CAP[kind] || '定員') + ' ' + cap + '人</span>' : '') + '</p>' +
       '<p class="sg-links-row">' +
-      (tel ? '<span class="sg-telbox"><span class="sg-k">電話</span><a class="sg-tel" href="tel:' + esc(tel.replace(/-/g, '')) + '">' + esc(tel) + '</a></span>' : '<span class="sg-none">電話番号の登録なし</span>') +
+      (tel === '?' ? '<span class="sg-none">' + (href ? '電話番号は公式サイトで確認してください' : '電話番号は、市区町村の介護保険の窓口で確認してください。') + '</span>' :   // 国のデータの番号が打ち間違いで、かからない（data/build_sagasu.py の kakaru）
+        tel ? '<span class="sg-telbox"><span class="sg-k">電話</span><a class="sg-tel" href="tel:' + esc(tel.replace(/-/g, '')) + '">' + esc(tel) + '</a></span>' : '<span class="sg-none">電話番号の登録なし</span>') +
       (href ? '<a class="sg-site" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">公式サイト</a>' : '') +
       '</p></li>';
   }
 
   function show(list, name, kind) {
-    var shown = PAGE, word = '';
+    var shown = Math.max(PAGE, modoruN), word = '';
+    modoruN = 0;
     out.innerHTML =
       '<h3 id="sg-head" class="sg-head">' + esc(name) + 'の' + SHORT[kind] + ' <span class="nw">' + list.length.toLocaleString() + '件</span></h3>' +
       '<p class="sg-caution">この一覧では、空き状況や料金、現在も営業しているかどうかは分かりません。事業所へ電話して確かめてください。</p>' +
@@ -121,6 +161,7 @@
       var h = hits();
       if (!from) ul.innerHTML = '';
       ul.insertAdjacentHTML('beforeend', h.slice(from, shown).map(function (x) { return rowHtml(x, x.city); }).join(''));
+      deteru = shown;
       more.parentNode.hidden = h.length <= shown;
       more.textContent = 'もっと見る（残り ' + (h.length - shown).toLocaleString() + '件）';
       count.textContent = word ? (h.length ? '「' + input.value.trim() + '」で ' + h.length.toLocaleString() + '件' : '「' + input.value.trim() + '」で事業所が見つかりませんでした。') : '';
@@ -177,13 +218,14 @@
     if (!picked || !kind) { out.innerHTML = '<p class="sg-wait">' + (prefSel.value === '' ? '都道府県・市区町村・種類を選ぶと、ここに事業所の一覧が出ます。' : !picked ? '市区町村を選んでください。' : '種類を選んでください。') + '</p>'; return; }
     var k = index.kinds.indexOf(kind);
     var n = picked.cities.reduce(function (s, c) { return s + c[2][k]; }, 0);
-    if (!n) { showNone(picked, kind); return; }
+    if (!n) { showNone(picked, kind); if (tsuku) tsuita(); return; }
     out.innerHTML = '<p class="sg-wait" aria-live="polite">読み込んでいます…</p>';
     Promise.all(picked.cities.map(function (c) { return get('c/' + c[0] + '.json').then(function (rs) { return { c: c, rs: rs }; }); })).then(function (all) {
       if (me !== turn) return;                            // 読んでいる間に選び直した
       var list = [];
       all.forEach(function (a) { a.rs.forEach(function (r) { if (r[0] === k) list.push({ r: r, city: a.c[1], key: flat(a.c[1] + (r[3] || '') + r[2]) }); }); });
       show(list, picked.name, kind);
+      if (tsuku) tsuita();
     }).catch(function () {
       if (me !== turn) return;
       out.innerHTML = '<p class="sg-wait">一覧を読み込めませんでした。</p><p><button type="button" class="ghost" id="sg-retry">もう一度読み込む</button></p>';
@@ -191,15 +233,23 @@
     });
   }
 
+  tsukuJunbi();
   get('index.json').then(function (x) {
     index = x;
     prefSel.insertAdjacentHTML('beforeend', index.prefs.map(function (p, i) { return '<option value="' + i + '">' + esc(p[0]) + '</option>'; }).join(''));
     applyHash();
     go();
+    if (tsuku === 'erabu') tsuita();
     prefSel.addEventListener('change', function () { fillCities(prefSel.value === '' ? -1 : Number(prefSel.value), ''); go(); });
     citySel.addEventListener('change', go);
     kindSel.addEventListener('change', go);
-    window.addEventListener('hashchange', function () { if (/[=]/.test(location.hash)) { applyHash(); go(); } });
+    // ページの中のリンク（#h-find など）から「戻る」時は、選んだ物が同じ＝一覧を作り直さない（見ていた所が動いてしまう）
+    window.addEventListener('hashchange', function () {
+      if (!/[=]/.test(location.hash)) return;
+      var q = readHash();
+      if ((q.city || '') === citySel.value && (q.kind || '') === kindSel.value && citySel.value) return;
+      applyHash(); fureta = false; modoru = null; tsuku = eki(q); go();
+    });
   }).catch(function () {
     out.innerHTML = '<p class="sg-wait">一覧を読み込めませんでした。ページを開き直してください。</p>';
   });

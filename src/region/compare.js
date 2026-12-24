@@ -28,7 +28,7 @@
       more: '介護は外部のサービスを利用する形が基本で、利用した分は別料金です。なかには、施設の職員による介護を受けられる住まいもあります。' },
     { key: 'gh', name: 'グループホーム（認知症の方の共同生活）', short: 'グループホーム',
       desc: '認知症の方が、職員の手を借りながら少人数で一緒に暮らす施設です。',
-      more: '1か所5〜9人で暮らします。原則として、施設のある市区町村に住民登録のある方が対象です。' },
+      more: '5〜9人の組に分かれて暮らします。1つの施設に、1〜3組あります。原則として、施設のある市区町村に住民登録のある方が対象です。' },
     { key: 'roken', name: '介護老人保健施設（老健）', short: '老健',
       desc: '退院後などにリハビリを受け、家での暮らしに戻ることを目指す介護保険の施設です。',
       more: '長く暮らす住まいというより、自宅へ戻るまでの期間に利用する施設です。' }
@@ -63,6 +63,7 @@
     var out = []; for (var i = from; i <= 5; i++) out.push(i); return out;
   }
   // 予算の日付の期限：介護報酬・地域区分の見直し（2027年4月予定）で、計算の目安は古くなる
+  var STOPPED_LINE = '特養：介護保険の料金改定に伴い、月額の目安を確認中です。';
   function expired(data, today) {
     var d = today || new Date();
     var y = d.getFullYear(), m = ('0' + (d.getMonth() + 1)).slice(-2), dd = ('0' + d.getDate()).slice(-2);
@@ -153,9 +154,10 @@
       h.push('<div class="kw-basis"><p><strong>月 約' + yen(r.budget) + '</strong>で比較中。病院代などを引く前なので、予算以内の数は多めに出ます。</p>' +
         '<a class="btn-line" href="#more-box" data-open-other>病院代なども入れて比べる<span class="arr" aria-hidden="true">›</span></a></div>');
     }
-    h.push('<ul class="kw-list">');
-    r.rows.forEach(function (x) { h.push('<li class="kw-row kw-' + x.key + '">' + rowHtml(data, r, x, where) + '</li>'); });
-    h.push('</ul>');
+    var half = Math.ceil(r.rows.length / 2);   // 左の列＝前の半分・右の列＝後の半分
+    h.push('<div class="kw-retsu"><ul class="kw-list">');
+    r.rows.forEach(function (x, i) { h.push((i === half ? '</ul><ul class="kw-list">' : '') + '<li class="kw-row kw-' + x.key + '">' + rowHtml(data, r, x, where) + '</li>'); });
+    h.push('</ul></div>');
     if (r.usable) {
       // ちゃっトク案「川崎市の重要事項説明書」→ 書類を作るのは施設で、市はそれを公開している＝「川崎市が公開している」にした（10/16 と同じ直し）
       h.push('<p class="note">「予算以内」は、川崎市が公開している重要事項説明書の月額で比べた数です（前払金なしを優先）。<strong>空室の数ではありません。</strong>入居条件や実際の費用は施設へ。</p>');
@@ -198,9 +200,11 @@
       if (x.stopped) {
         h.push('<p class="warn">介護保険の料金改定に伴い、月額の目安を確認中です。</p>');
       } else {
+        // 要介護1・2：申し込める条件を、青い箱（予算以内）より先に出す＝先に「予算以内」と読むと、入れると思ってしまう（2026-12-24 検品）
+        if (x.levelNote) h.push('<p class="warn">要介護1・2の人は、川崎市の「申込チェックシート」の条件に当てはまる場合だけ申し込めます。</p>');
         if (r.usable) {
           // 2026-10-17 ちゃっトク：計算のもと（国の基準）は言わない＝出どころは一番下の畳んだ欄に残してある
-          h.push('<p class="kw-within">' + (x.roomsWithin.length === 3 ? 'どの部屋も<span class="nw">予算以内です。</span>'
+          h.push('<p class="kw-within">' + (x.roomsWithin.length === 3 ? (x.levelNote ? '申し込みの条件を満たせば、どの部屋も<span class="nw">予算以内です。</span>' : 'どの部屋も<span class="nw">予算以内です。</span>')
             : x.roomsWithin.length ? '予算以内の部屋：<strong>' + x.roomsWithin.map(function (rm) { return rm === '多床室' ? '多床室（相部屋）' : rm; }).join('・') + '</strong>'
               : '部屋代を含む目安が予算を超えています。') + '</p>');
         }
@@ -212,7 +216,7 @@
       if (x.key === 'tokuyo') {
         h.push('<p class="note">定員' + x.capacity.toLocaleString('ja-JP') + '人' + (x.mitchaku ? '（定員29人以下の小さい特養：' + x.mitchaku + 'か所）' : '') + '。</p>');
         h.push('<p class="note">川崎市の特養は市内まとめて受け付け、要介護度などの点数で入居の順番が決まります。申し込んだ順ではありません。</p>');
-        if (x.levelNote) h.push('<p class="warn">要介護1・2の方は、川崎市の「申込チェックシート」の条件に当てはまる場合に申し込めます。</p>');
+        if (x.stopped && x.levelNote) h.push('<p class="warn">要介護1・2の人は、川崎市の「申込チェックシート」の条件に当てはまる場合だけ申し込めます。</p>');
       }
       fold();
       return h.join('');
@@ -247,11 +251,11 @@
   }
 
   // 介護付き有料の、区ごとの届出の月額（真ん中の値・件数）。件数が少ない区は出さない
-  function kaigoMedianLine(data) {
+  function kaigoMedianLine(data) {   // <li> の並び（2026-12-24 検品：7つの区の額が1つの文に詰まって読みにくかった）
     return data.wards.map(function (w) {
       var v = (data.prices.kaigo[w] || []).map(function (p) { return p[0]; });
-      return '<span class="nw">' + w + ' ' + (v.length >= MEDIAN_MIN ? '約' + man(median(v)) : '—') + '（' + v.length + '件）</span>';
-    }).join('／');
+      return '<li><span class="nw">' + w + '</span> <span class="nw">' + (v.length >= MEDIAN_MIN ? '約' + man(median(v)) : '—') + '（' + v.length + '件）</span></li>';
+    }).join('');
   }
 
   function total(o, W) { return sumWards(o, W); }
@@ -260,7 +264,7 @@
 
   // ページ冒頭の「結論」（数字は全部 data から作る＝手で写さない）。種類ごとの数を札にして、一言の説明を添える
   // today：作る時の日付（build_pages.js が渡す）。期限（validUntil）を過ぎていれば、特養の目安の行は「確認中」だけを書く。
-  // 期限より前に作った HTML でも、ブラウザで期限を過ぎたら kawasaki.js が data-until の行を隠し、data-stopped の行を出す（札の中と同じ止め方）
+  // 期限より前に作った HTML でも、ブラウザで期限を過ぎたら kawasaki.js が data-until の行を隠し、data-stopped の行に文（STOPPED_LINE）を入れて出す（札の中と同じ止め方）。その日が来るまで HTML に文を書かない（2026-12-24：隠しておいても、文字だけ読む検索や AI は今の話として拾う）
   function summaryHtml(data, today) {
     var W = data.wards, c = data.counts, t = data.monthly.tokuyo;
     var tMin = Math.min(t['多床室']['3'], t['従来型個室']['3'], t['ユニット型個室']['3']);
@@ -273,12 +277,12 @@
     var all = TYPES.reduce(function (a, ty) { return a + total(c[ty.key], W); }, 0);
     return '<ul class="sum-grid">' + cards + '</ul>' +
       '<p><strong>合計 ' + all + 'か所</strong>。市内の特養の定員は、あわせて' + total(data.tokuyo.capacity, W).toLocaleString('ja-JP') + '人です。</p>' +
-      '<h3>施設の月額は、どれくらい？</h3><ul class="next">' +
+      '<h3>施設の月額はどれくらい？</h3><ul class="next">' +
       '<li>介護付き有料老人ホーム：<span class="nw">月 約' + man(cityMedian(data, 'kaigo')) + '</span>（真ん中の額）</li>' +
       '<li>住宅型有料老人ホーム：<span class="nw">月 約' + man(cityMedian(data, 'jutaku')) + '</span>（介護代は別）</li>' +
       '<li>サービス付き高齢者向け住宅：<span class="nw">月 約' + man(cityMedian(data, 'satsuki')) + '</span>（介護代は別）</li>' +
       (expired(data, today) ? '' : '<li data-until>特養：要介護3〜5の方で、<span class="nw">月 約' + man(tMin) + '〜' + man(tMax) + '</span>（追加料金など別）</li>') +
-      '<li data-stopped' + (expired(data, today) ? '' : ' hidden') + '>特養：介護保険の料金改定に伴い、月額の目安を確認中です。</li></ul>' +
+      (expired(data, today) ? '<li data-stopped>' + STOPPED_LINE + '</li>' : '<li data-stopped hidden></li>') + '</ul>' +
       '<p>目安の金額です。下で予算を出すと、区ごとの予算以内の数も分かります。</p>';
   }
 
@@ -294,5 +298,5 @@
       data.juusetsuWritten[0].replace(/-/g, '/') + '〜' + data.juusetsuWritten[1].replace(/-/g, '/') + 'です。施設から川崎市へは、毎年7月1日時点の内容が報告されます。</p>';
   }
 
-  return { TYPES: TYPES, ROOMS: ROOMS, MEDIAN_MIN: MEDIAN_MIN, compare: compare, render: render, wardTable: wardTable, summaryHtml: summaryHtml, sourcesHtml: sourcesHtml, kaigoMedianLine: kaigoMedianLine, median: median, man: man, expired: expired };
+  return { STOPPED_LINE: STOPPED_LINE, TYPES: TYPES, ROOMS: ROOMS, MEDIAN_MIN: MEDIAN_MIN, compare: compare, render: render, wardTable: wardTable, summaryHtml: summaryHtml, sourcesHtml: sourcesHtml, kaigoMedianLine: kaigoMedianLine, median: median, man: man, expired: expired };
 });

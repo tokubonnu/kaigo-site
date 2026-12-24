@@ -91,7 +91,7 @@
   // 冒頭のまとめの特養の目安：期限（2027年4月の介護報酬の見直し）を過ぎたら隠して「確認中」を出す（作り直す前の HTML でも止まる）
   if (C.expired(D, new Date())) {
     $$('.answer [data-until]').forEach(function (e) { e.hidden = true; });
-    $$('.answer [data-stopped]').forEach(function (e) { e.hidden = false; });
+    $$('.answer [data-stopped]').forEach(function (e) { e.textContent = C.STOPPED_LINE; e.hidden = false; });
   }
   update();
 })();

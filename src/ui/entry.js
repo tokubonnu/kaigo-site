@@ -48,7 +48,7 @@
         ? '<p class="step-line">家の生活費は家族の手取りで払えます。月' + R.yen(left) + '残る分は、施設の費用に使えます。</p>'
         : '<p class="step-line">家族の手取りだけでは、生活費が<strong>月' + R.yen(-left) + '足りません</strong>。足りない分は、施設に入る本人の手取りから先に確保します。</p>');
       if (v.self !== null) {
-        h.push('<p class="calc-line"><span class="nw">本人の手取り' + R.yen(v.self) + '</span>＋<span class="nw">家族の手取り' + R.yen(v.spouse || 0) + '</span>−<span class="nw">家族の生活費' + R.yen(v.living) + '</span><br>＝<span class="nw">毎月介護に使える手取り<strong>' + R.yen(v.self + (v.spouse || 0) - v.living) + '</strong></span></p>');
+        h.push('<p class="calc-line"><span class="nw">本人の手取り' + R.yen(v.self) + '</span><span class="nw">＋家族の手取り' + R.yen(v.spouse || 0) + '</span><span class="nw">−家族の生活費' + R.yen(v.living) + '</span><br>＝<span class="nw">毎月介護に使える手取り<strong>' + R.yen(v.self + (v.spouse || 0) - v.living) + '</strong></span></p>');
       }
     }
     // 「おむつ代・医療費を入れる」は、その欄があるトップページへ（このページには無い欄なので）
@@ -70,7 +70,7 @@
   function chokin(v) {
     var miss = [];
     if (v.funds === null) miss.push('介護に使えるお金');
-    if (v.short === null) miss.push('毎月、貯金から払う金額');
+    if (v.short === null) miss.push('毎月貯金から払う金額');
     if (miss.length) return wait(miss);
     var p = K.plan({ S: v.funds, R: 0, F: v.entry || 0, I: 0, Q: v.short, E: 0 });
     if (p.state === 'initial_short') {
@@ -91,6 +91,7 @@
 
   /* ---------- ③ 払えなくなる月 ---------- */
   var OTHER_EMPTY = '病院代や薬代などはまだ含まれていません。その分を入れると、払える期間は短くなります。';
+  var OTHER_EMPTY_ARU = '病院代や薬代などは含まれていません。その分を払うと、残る額は減ります。';   // 手取りで足りる時（期間の話は出ていない）
   function harae(v) {
     var miss = [];
     if (v.funds === null) miss.push('介護に使えるお金');
@@ -116,7 +117,7 @@
         h.push('<p class="assume">下の相談先の<strong>1と2</strong>から、早めに確認を。</p>');
       }
     }
-    if (p.state === 'no_drawdown' && v.other === null) h.push('<p class="note">' + OTHER_EMPTY + '</p>');
+    if (p.state === 'no_drawdown' && v.other === null) h.push('<p class="note">' + OTHER_EMPTY_ARU + '</p>');
     // 2026-10-17：手取りで足りている時（no_drawdown）は割る物が無い＝出さない（前は「足りないのに割っている」食い違いの文が出ていた）
     if (p.state !== 'no_drawdown') h.push('<p class="basis">施設に払う' + R.yen(v.facility) + (v.other ? 'と、そのほかにかかる' + R.yen(v.other) : '') + 'から、手取り' + R.yen(v.income) + 'を引いた分を、貯金' + R.yen(v.funds) + 'で何か月まかなえるかを出しています。</p>');
     return h.join('');

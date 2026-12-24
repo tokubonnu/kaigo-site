@@ -1,0 +1,204 @@
+/* 家で介護、月いくら？ あと何回休める？（ie-de-ikura.html）だけの見た目（2026-12-24）。
+   色・字の大きさ・余白・部品は style.css の物を使う。ここにあるのは、このページにしか無い並べ方だけ */
+@media screen {
+  /* ---- 札（「残り◯単位で計算」）＝特養の費用の .road-ex .road-tag と同じ形 ---- */
+  .zt-fuda { display: inline-block; padding: 3px 10px; border-radius: var(--r); background: var(--ai); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .zt-h { display: inline-block; white-space: nowrap !important; }
+  .zt-h * { white-space: nowrap !important; }
+  .zt-h wbr { display: none !important; }
+  .app .zt-kiita { margin: 0 0 12px; }
+
+  /* ---- 1 頭：スマホの1枚目（360×660）に、題・頭の文・ボタン・相談先への道までを入れる ---- */
+  .app .page-top:has(+ main > .zt-atama:first-child) > h1:last-child { margin-bottom: 16px; }
+  .app .page-top + main > .zt-atama:first-child { padding-top: 0; }
+  .app .zt-atama > .hero-cta { margin-top: 24px; }
+  .app .zt-saki-e { margin: 0; }
+  .zt-saki-e a { display: inline-block; padding: 8px 0; line-height: 28px; } /* 押せる高さ 44px。2行になっても、折り方の部品の改行が効く形 */
+  .app .zt-atama > .zt-saki-e:last-child { margin: 8px 0 -8px; } /* 押せる高さ 44px の余りの分、次の段との間を詰める */
+  #zt-tool:not([hidden]) + .answer { margin-top: calc(var(--sec-y) * 2); } /* 欄を開いた時、答えの箱が欄にくっつかないように */
+
+  /* ---- 3 月の費用 ---- */
+  .answer { scroll-margin-top: 16px; }
+  .zt-joken { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .app .zt-joken li { margin: 0; font-size: 17px; line-height: 1.65; }
+  .zt-k { white-space: nowrap; }
+  .zt-k wbr { display: none !important; } /* 額は途中で折らない */
+  .zt-k * { white-space: nowrap !important; }
+  .answer .headline { margin: 0; }
+  .app #zt-answer p .cap-num .nw { white-space: nowrap; }
+  .app .answer > [data-stopped] { margin: 0; }
+  .answer .zt-soe { margin: 4px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .answer :is(.zt-modoru, .zt-kazoe) { margin: 16px 0 0; font-size: 16px; }
+  .answer .zt-zero { margin: 12px 0 0; font-weight: 700; }
+  .answer > details.fold { margin-top: 20px; }
+  .answer > details.fold[open], .app .step > details.fold:last-child[open] { padding-bottom: 0; }
+  .answer > details.fold > div > :last-child { margin-bottom: 0; }
+
+  /* 額の表：右の列は右にそろえる。かっこの断りは額の下の行に */
+  .zt-kane { table-layout: fixed; }
+  .zt-kane :is(th, td):last-child { text-align: right; }
+  .zt-kane tr > :first-child { width: 46%; }
+  .zt-kane tbody th { font-weight: 400; background: var(--paper); }
+  .zt-ko { display: block; font-size: 15px; font-weight: 400; line-height: 1.6; color: var(--ink-2); }
+
+  /* ---- 4 あと何回・8 早見表（PC は表・スマホは左の見出しを帯にして、その下に数を並べる） ---- */
+  .zt-tbl { table-layout: fixed; }
+  .zt-tbl :is(th, td) { text-align: center; vertical-align: middle; }
+  .zt-tbl tr > :first-child:not([colspan]) { width: 24%; }
+  .zt-tbl thead td { background: var(--surface); }
+  .zt-n { display: block; font-weight: 700; font-size: 17px; line-height: 1.5; }
+  .zt-futsu td { background: var(--result); }
+  .zt-futsu .zt-n { font-size: 24px; color: var(--ai); }
+  .zt-c3 .zt-futsu .zt-n { font-size: 22px; }
+  .zt-tbl .zt-bun td { text-align: start; }
+  .app .step > details.fold { margin-top: 20px; }
+  .app .step > .fold + .fold { margin-top: 0; }
+  .app .step > .fold:not(:last-child):has(+ .fold)[open] { padding-bottom: 20px; }
+  .fold > :last-child { margin-bottom: 0; }
+  .fold p + p { margin-top: 0; }
+  .app #zt-left:has(~ #zt-plus-box[hidden]) > .wait { margin-bottom: 0; }
+  .zt-nashi { font-size: 18px !important; }
+  /* 表のすぐ下の注意：①どの数の話か（太い1文）→ ②知っておく事（印と線で2つに分ける）→ ③目安の断り（小さい字） */
+  .app .zt-dake { margin: 0; font-weight: 700; }
+  .app .note + .zt-dake { margin-top: 16px; }
+  .app .zt-chui { list-style: none; margin: 16px 0 0; padding: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+  .app .zt-chui > li { position: relative; margin: 0; padding: 14px 0 14px 22px; line-height: 1.75; }
+  .app .zt-chui > li + li { border-top: 1px solid var(--rule); }
+  .zt-chui > li::before { content: ""; position: absolute; left: 2px; top: calc(14px + .58em); width: 9px; height: 9px; background: var(--ai); }
+  .app .zt-meyasu { margin: 12px 0 0; }
+  button.btn-cta { border-color: var(--kaki); }
+  button.btn-cta:hover { border-color: var(--kaki-deep); }
+
+  /* ---- 2 入れる欄：1つの問いごとに線で区切る。続きの問いは、同じ区切りの中に ---- */
+  #zt-tool:focus { outline: none; }
+  .zt-f { padding: 24px 0; border-top: 1px solid var(--rule); }
+  .zt-rei { margin: 0 0 8px; }
+  .app #zt-tool > .hero-cta { margin-top: 32px; }
+  .app .zt-f > .zt-saki-e { margin-top: 4px; }
+  .app details.more > summary + p { margin: 0 0 20px; }
+  .zt-f:has(> [hidden]:only-child) { display: none; } /* 2割・3割の時は軽減の問いが隠れる＝線だけの空の箱を残さない */
+  .zt-f > .fcard { padding: 0; border: 0; }
+  .zt-f > .tk-group { border: 0; }
+  .zt-f > .tk-group legend { padding-top: 0; }
+  .zt-f > * + .tk-group { margin-top: 24px; }
+  .zt-f .tk-group legend { color: var(--ink); line-height: 1.55; }
+  .zt-f .tk-group .sub { margin: 0 0 4px; }
+  .zt-opts { clear: both; display: grid; gap: 8px; }
+  .zt-opts .tk-opt { margin: 0; grid-template-columns: 24px minmax(0, 1fr); }
+  .zt-c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .zt-opts.zt-c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zt-c4 { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.9fr); }
+  .zt-opts.zt-c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zt-c2 .tk-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .app #zt-tool details.more { margin: 8px 0 0; }
+  #zt-tool details.more > .zt-f:last-child { padding-bottom: 0; }
+
+  /* ---- 6 残りの単位 ---- */
+  .app .zt-dare { margin: 0 0 8px; }
+  .app .zt-n-in { padding: 4px 0 0; border: 0; }
+  .zt-n-in .unit { flex: none; }
+  .app .zt-n-in > .sub { margin: 8px 0 0; }
+  .app .zt-n-kotae { margin: var(--box-gap) 0; padding: 20px; background: var(--result); border: 1px solid var(--ai-line); border-left: 4px solid var(--ai); border-radius: var(--r); }
+  .app .zt-n-kotae > p { margin: 0; }
+  .zt-n-kotae strong { color: var(--ai); font-size: 19px; }
+  .zt-bessho { table-layout: fixed; }
+  .zt-bessho td { text-align: center; }
+
+  /* ---- 5 相談メモ・7 相談先・9 もっと知りたい時 ---- */
+  .app .zt-line { margin: 0 0 24px; }
+  #soudan { scroll-margin-top: 0; }
+  .app .zt-motto > .fold:first-child { margin-top: 0; }
+  .app .tbl.quick.zt-dan thead th { width: 20%; font-size: 15px; }
+  .app .zt-print { margin: 0; }
+}
+
+/* PC・タブレットの欄の右の幅 */
+@media screen and (min-width: 1024px) {
+  .zt-f > .fcard:not(:has(.ficon)) { grid-template-columns: minmax(0, 1fr) 280px; }
+  .zt-n-in > .fcard:not(:has(.ficon)) { grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; }
+  .zt-n-in .finput input { flex: 0 1 240px; }
+  .zt-n-in > .fcard { align-items: start; } /* 間違いの文が出ても「残りの単位」の字は欄の高さの真ん中のまま */
+  .zt-n-in > .fcard .ftext { padding-top: 14px; }
+}
+
+/* 細くした窓・タブレット（〜1023px）：左の見出しと、選ぶ所の字が1行に入る幅 */
+@media screen and (max-width: 1023px) {
+  .zt-tbl tr > :first-child:not([colspan]) { width: 30%; }
+  .app .zt-tbl tbody th { padding-left: 6px; padding-right: 6px; }
+  .zt-c5 .tk-opt { padding: 8px; gap: 8px; }
+  .zt-c4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .zt-c4 .tk-opt:last-child { grid-column: 1 / -1; }
+}
+/* 819px から下は、スマホと同じ並べ方（表は左の見出しを帯に・選ぶ所は2列） */
+@media screen and (max-width: 819px) {
+  .zt-c5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zt-c5 .tk-opt { padding: 8px 14px; gap: 12px; }
+  .zt-c5 .tk-opt:last-child { grid-column: 1 / -1; }
+  .zt-opts.zt-c3:not(.zt-1) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zt-opts.zt-1 { grid-template-columns: minmax(0, 1fr); }
+  .zt-opts.zt-c2 { grid-template-columns: minmax(0, 1fr); }
+
+  /* 左の見出しを帯にして、数の列を広く取る（特養の費用の「自分の段階を見分ける」と同じ組み方） */
+  .zt-tbl, .zt-tbl :is(thead, tbody), .sheet .zt-ima, .zt-ima :is(thead, tbody) { display: block; }
+  .zt-tbl, .sheet .zt-ima { border: solid var(--rule); border-width: 1px 0 0 1px; }
+  .zt-tbl tr, .zt-ima tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .zt-tbl.zt-c3 tr, .zt-tbl.zt-hayami tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app .zt-tbl :is(th, td) { display: block; align-content: center; border-width: 0 1px 1px 0; padding: 10px 4px; }
+  .sheet .zt-ima :is(th, td) { display: block; border-width: 0 1px 1px 0; }
+  .app .zt-tbl tr > :first-child:not([colspan]), .sheet.zt-kami .zt-ima tr > :first-child { grid-column: 1 / -1; width: auto; }
+  .sheet.zt-kami .zt-ima tr > :last-child { width: auto; }
+  .zt-tbl thead tr > td:first-child, .zt-ima thead tr > td:first-child { display: none !important; }
+  .zt-hayami thead tr > th:first-child { display: none !important; } /* 下の帯がもう「要介護1」…＝「要介護度」だけの行は要らない */
+  .app .zt-tbl tbody th { padding: 6px 4px; }
+  .app .zt-tbl .zt-bun td { grid-column: 1 / -1; padding: 10px 12px; }
+}
+
+@media screen and (max-width: 600px) {
+  .zt-c4 .tk-opt { padding: 8px 12px; gap: 8px; }
+  .app .zt-c2 thead th { padding: 10px 2px; font-size: 15px; } /* 360px で「泊まりだけ増やすなら」が1行に入る */
+  .app .zt-tbl:is(.zt-hayami, .zt-c3) :is(th, td) { padding-left: 2px; padding-right: 2px; }
+  .zt-c3 .zt-futsu .zt-n { font-size: clamp(16px, 4.7vw, 18px); } /* 360px で「あと約28回」が線に付かない大きさ */
+  .zt-c3 .zt-n { font-size: 16px; }
+  .zt-c3 { font-size: 15px; }
+  .zt-hayami { font-size: 15px; font-feature-settings: "palt"; }
+  .zt-kane tr > :first-child { width: 41%; }
+  .app .zt-kane :is(th, td) { padding-left: 6px; padding-right: 6px; font-size: 15px; }
+  /* 段階の表：5列だと額が線に付く＝左に段階、右に額の縦の並びにする */
+  .zt-dan { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .zt-dan caption { grid-column: 1 / -1; }
+  .zt-dan :is(thead, tbody, tr) { display: block; }
+  .app .tbl.quick.zt-dan :is(thead, tbody) :is(th, td) { display: block; width: auto; padding: 8px; margin-top: -1px; }
+  .zt-dan td { margin-left: -1px; }
+  .app #zt-answer .cap-num { font-size: clamp(30px, 8.6vw, 36px); } /* 360px で「約3.6万〜4.4万円」が1行に入る大きさ */
+  .zt-joken { display: block; }
+  .zt-c3 .zt-nashi { font-size: 16px !important; }
+  .zt-print button { width: 100%; }
+}
+
+/* ---- 紙（A4 1枚） ---- */
+.zt-kiku li { position: relative; }
+.zt-shikaku { position: absolute; left: 0; }
+.zt-kami-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+.sheet.zt-kami :is(h1, .zt-hi) { margin: 0; }
+.zt-ima { table-layout: fixed; }
+.zt-ima tr > :first-child { width: 31%; }
+.zt-ima tr > :last-child { width: 24%; }
+.zt-kiku { list-style: none; margin: 0; padding: 0; }
+.zt-kaku { border: 1px solid #6b7480; }
+.sheet.zt-kami .zt-owari { margin: 12px 0 0; }
+@media screen {
+  .zt-kaku { height: 220px; }
+  .zt-kiku li { padding: 6px 0 6px 1.4em; }
+}
+@media print {
+  .sheet.zt-kami { font-size: 12pt; line-height: 1.7; }
+  .sheet.zt-kami h1 { font-size: 17pt; }
+  .sheet.zt-kami h2 { font-size: 13pt; margin: 9mm 0 3mm; }
+  .sheet.zt-kami .tbl { font-size: 12pt; margin: 6mm 0 5mm; }
+  .sheet.zt-kami .tbl :is(th, td) { padding: 3mm 3mm; }
+  .sheet.zt-kami .tbl :is(th, td, thead td) { background: #fff; }
+  .zt-jibun { margin: 0; }
+  .zt-kiku li { padding: 2mm 0 2mm 1.4em; }
+  .zt-kaku { height: 92mm; }
+  .sheet.zt-kami .tbl :is(th, td) { border-color: #8a9099; } /* 書き込む紙＝線をはっきり */
+}
