@@ -6,13 +6,14 @@
  * ・ブラウザでは window.KaigoCalc、node では module.exports で使う
  */
 (function (root, factory) {
-  var api = factory();
-  if (typeof module === 'object' && module.exports) module.exports = api;
+  var node = typeof module === 'object' && module.exports;
+  var api = factory(node ? require('./yomu.js') : root.KaigoYomu);
+  if (node) module.exports = api;
   else root.KaigoCalc = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (Y) {
   'use strict';
 
-  var MAX_YEN = 10000000000; // 100億円を超える入力は桁の打ち間違いとして止める
+  var MAX_YEN = Y.MAX_YEN;   // 円の欄で、これを超える入力は桁の打ち間違いとして止める
   var MAX_MONTHS = 600;      // 50年
 
   /* ---------- 費目の定義（見積もりに含まれるかを1つずつ確かめる） ---------- */
@@ -33,39 +34,11 @@
   var CERTAINTY = { CONFIRMED: 'confirmed', PROVISIONAL: 'provisional' };
 
   /* ---------- 入力の正規化 ---------- */
-  // 全角数字・全角カンマ・「円」「万」の表記ゆれを吸収して数値にする。
+  // 読み方は yomu.js の1つだけ（2026-12-25・全角・カンマ・「円」「万」「億」「千」）。ここは呼び名を残しているだけ
   // 戻り値：{ ok:true, value:整数円 | null（空欄＝未確認） } または { ok:false, error:'…' }
-  // 2026-10-25：書き手が「万」「円」を付けた時は、欄の単位よりその字を優先する
-  //   円の欄に「15万」「15万円」→ 150,000円（前は「万」を捨てて 15円 になっていた）
-  //   円の欄に「15万5000」→ 155,000円／万円の欄に「8000000円」→ 8,000,000円
   function parseAmount(raw, unit) {
-    var mult = unit === 'man' ? 10000 : 1;
-    if (raw === null || raw === undefined) return { ok: true, value: null };
-    var s = String(raw);
-    s = s.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
-    s = s.replace(/[．]/g, '.').replace(/[－ー−]/g, '-');
-    s = s.replace(/[,，、\s　]/g, '');
-    var hasYen = /円$/.test(s);
-    s = s.replace(/円$/, '');
-    if (s === '') return { ok: true, value: null };
-    if (s.charAt(0) === '-') return { ok: false, error: '0円以上で入力してください。' };
-    var rest = 0;
-    var m = s.match(/^(\d+(?:\.\d+)?)万(\d*)$/);
-    if (m) {
-      // 「15万」「1.5万」「15万5000」：万より前は万円、後ろは円
-      if (m[2] !== '' && m[1].indexOf('.') >= 0) return { ok: false, error: '数字だけで入力してください。' };
-      s = m[1]; mult = 10000; rest = m[2] === '' ? 0 : Number(m[2]);
-      if (rest >= 10000) return { ok: false, error: '数字だけで入力してください。' };
-    } else if (hasYen) {
-      mult = 1; // 「150000円」は欄が万円でも円として読む
-    }
-    if (!/^\d+(\.\d+)?$/.test(s)) return { ok: false, error: '数字だけで入力してください。' };
-    if (mult === 1 && s.indexOf('.') >= 0) return { ok: false, error: '1円単位で入力してください。' };
-    var n = Number(s);
-    if (!isFinite(n)) return { ok: false, error: '数字だけで入力してください。' };
-    var yen = Math.round(n * mult) + rest;
-    if (yen > MAX_YEN) return { ok: false, error: '金額が大きすぎるようです。入力した数字を確認してください。' };
-    return { ok: true, value: yen };
+    var r = Y.read(raw, unit === 'man' ? 'man' : 'yen');
+    return r.ok ? { ok: true, value: r.value } : r;
   }
 
   function parseMonths(raw) {
@@ -103,7 +76,8 @@
         return;
       }
       var low = it.amount * per;
-      var high = (isYen(it.amountHigh) && it.amountHigh > it.amount ? it.amountHigh : it.amount) * per;
+      // 「多い月の金額」は、どの費用も1か月の額（円／月）＝付き添いでも回数を掛けない（2026-12-25・前は 10,000円×2回にしていた）
+      var high = isYen(it.amountHigh) && it.amountHigh > low ? it.amountHigh : low;
       if (high !== low) hasRange = true;
       eLow += low; eHigh += high;
       separate.push({ key: def.key, label: def.label, low: low, high: high, certainty: it.certainty || CERTAINTY.CONFIRMED });
@@ -264,12 +238,12 @@
   /* ---------- 施設に聞いておきたいこと（見積もり無しでも出せる固定の問い） ---------- */
   // 2026-10-13 施設の悩み集めの上位から。AIで作らない・入力で変えない。家計の数字は入れない。
   var CHECKLIST = [
-    { key: 'extras',   text: '毎月の料金に含まれない費用を、一覧でもらえますか？おむつ・日用品・医療費・通院の付き添い・理美容など、実費や別料金になるものを知りたいです。' },
+    { key: 'extras',   text: '毎月の料金に含まれない費用を、一覧でもらえますか？おむつ・日用品・医療費・通院の付き添い・理美容など、実費や別料金のものを知りたいです。' },
     { key: 'carecost', text: '介護保険の自己負担は、月額に含まれていますか？介護が今より多く必要になった時、月にいくらぐらい増えますか？介護保険の限度を超えた分は、全額自己負担になりますか？' },
-    { key: 'leave',    text: 'どのような場合に、退去をお願いされますか？医療的なケアが増えた時、認知症が進んだ時、入院が長くなった時などの条件を教えてください。' },
-    { key: 'refund',   text: '入居時に払うお金は、何か月で償却されますか？3か月以内・1年・3年で退去した場合、それぞれいくら戻りますか？' },
+    { key: 'leave',    text: 'どのような場合に退去を求められますか？医療的なケアが増えた時、認知症が進んだ時、入院が長引いた時など、退去の条件を教えてください。' },
+    { key: 'refund',   text: '入居時に払うお金は、何か月で償却されますか？3か月以内・1年・3年で退去した場合、いくら戻りますか？' },
     { key: 'guarantor', text: '身元保証人は必要ですか？いない場合、保証会社を利用する必要がありますか？費用はいくらですか？' },
-    { key: 'night',    text: '夜間は職員が何人いますか？看護師がいるのは何時から何時までですか？' },
+    { key: 'night',    text: '夜間は職員が何人いますか？看護師は何時から何時までいますか？' },
     { key: 'hospital', text: '入院中も、部屋代などの支払いは続きますか？' },
     { key: 'raise',    text: '今後、料金が上がる予定はありますか？これまでに値上げしたことはありますか？' },
     { key: 'moveout',  text: '退去する時に、修繕費やクリーニング代はかかりますか？' },
@@ -292,15 +266,18 @@
     if (res.blockers.length) return res;
     res.ready = true;
     res.knownOnly = !m.complete; // 未確認があれば「既知の費用だけなら」の条件付き
-    res.plan = plan({ S: S, R: R, F: m.F, I: hi.I, Q: m.Q, E: m.E });
-    if (m.hasRange) res.planHigh = plan({ S: S, R: R, F: m.F, I: hi.I, Q: m.Q, E: m.EHigh });
-    if (hi.IWithSupport !== null) res.planSupport = plan({ S: S, R: R, F: m.F, I: hi.IWithSupport, Q: m.Q, E: m.E });
+    // 施設以外にかかるお金（月）も、同じ貯金から出る＝何か月払えるか・払う合計・その時の残りに入れる（2026-12-25・前は抜けていて、長く持つように出ていた）
+    var O = res.outside = isYen(household.otherMonthly) ? household.otherMonthly : 0;
+    res.plan = plan({ S: S, R: R, F: m.F, I: hi.I, Q: m.Q, E: m.E + O });
+    if (m.hasRange) res.planHigh = plan({ S: S, R: R, F: m.F, I: hi.I, Q: m.Q, E: m.EHigh + O });
+    if (hi.IWithSupport !== null) res.planSupport = plan({ S: S, R: R, F: m.F, I: hi.IWithSupport, Q: m.Q, E: m.E + O });
     res.totals = (periodsMonths || [12, 60, 120]).map(function (T) {
       return {
         T: T,
-        spend: totalSpend(m.F, m.C, T),
-        spendHigh: m.hasRange ? totalSpend(m.F, m.CHigh, T) : null,
-        balance: balanceAfter(res.plan.L, res.plan.D, T)
+        spend: totalSpend(m.F, m.C + O, T),
+        spendHigh: m.hasRange ? totalSpend(m.F, m.CHigh + O, T) : null,
+        balance: balanceAfter(res.plan.L, res.plan.D, T),
+        balanceHigh: res.planHigh ? balanceAfter(res.planHigh.L, res.planHigh.D, T) : null   // 多い月が続いた時の残り
       };
     });
     return res;
@@ -308,6 +285,7 @@
 
   /* ---------- 2施設の比べ方 ---------- */
   // 未確認が残る側があれば順番を出さない。幅が重なる時も順番を出さない。
+  // 差は、普段の月（下）どうしと、多い月（上）どうしの2つを出す（2026-12-25 Astra 3回目 🔴2：普段が同じで多い月だけ違う施設を「同じ」と言っていた）
   function compare(mA, mB) {
     if (!mA.quoteKnown || !mB.quoteKnown) return { kind: 'missing_quote' };
     if (mA.unknown.length || mB.unknown.length || !mA.entryKnown || !mB.entryKnown) {
@@ -315,9 +293,11 @@
     }
     var aLow = mA.C, aHigh = mA.CHigh, bLow = mB.C, bHigh = mB.CHigh;
     if (aLow === bLow && aHigh === bHigh && mA.F === mB.F) return { kind: 'same' };
-    var overlap = !(aHigh < bLow || bHigh < aLow);
-    if ((mA.hasRange || mB.hasRange) && overlap && aLow !== bLow) return { kind: 'range_overlap' };
-    return { kind: 'diff', monthlyDiff: aLow - bLow, entryDiff: mA.F - mB.F };
+    var haba = mA.hasRange || mB.hasRange, d = { monthlyDiff: aLow - bLow, highDiff: aHigh - bHigh, range: haba, entryDiff: mA.F - mB.F };
+    // どの月どうしを比べても、片方がもう片方より高くならない時だけ、どちらが安いかを言う
+    var kimaru = !haba || aHigh <= bLow || bHigh <= aLow || (aLow === bLow && aHigh === bHigh);
+    d.kind = kimaru ? 'diff' : 'range_overlap';
+    return d;
   }
 
   /* ---------- 次に聞く3問（固定ルール。AIは使わない） ---------- */
@@ -347,10 +327,10 @@
           ? who + '：通院の付き添いは月額に含まれていますか？別料金の場合、1回いくらですか？'
           : who + '：「' + u.label + '」は月額に含まれていますか？含まれない場合、月いくらかかりますか？';
       } else if (u.reason === 'visits') {
-        text = who + '：通院の付き添いは月に何回くらい必要になりそうですか？';
+        text = who + '：通院の付き添いは月に何回くらい必要そうですか？';
       } else {
         text = u.key === 'escort'
-          ? who + '：通院の付き添いは1回いくらで、月に何回くらい必要になりそうですか？'
+          ? who + '：通院の付き添いは1回いくらで、月に何回くらい必要そうですか？'
           : who + '：「' + u.label + '」は別料金とのことですが、月にいくらぐらいかかりますか？';
       }
       cands.push({ to: 'facility', text: text, score: 1000 + u.weight + (u.reason === 'inclusion' ? 5 : 0) + byKey[k].who.length });

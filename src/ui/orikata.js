@@ -29,9 +29,12 @@
   // 1字で前にくっつく漢字（「施設に入る／時」「負担／額」と割らない）
   var STICK = /^(時|事|所|物|者|人|方|分|額|中|後|前|際|上|下|内|外|間|点|側|年|月|日|円|市|区|町|村|都|県|費|代|料|的|性|用|等|法|書|証|型|割|件|回|名|歳|条|級|階|番|通|枚|社|会|化|感|度|率|表|版|例|頃|以上|以下|未満|以内|以外|以降|程度|場合|自身|同士|一覧)$/;
   // 途中で割らない言葉（区切りの道具が2つに分ける事がある物）
-  var WHOLE = /(高額介護サービス費|源泉徴収税額|頻繁に|分かる|専門家|こちらの|認知症|看護師|生活状況等調書|提出し直|重要事項説明書|運転免許証|介護給付費分科会|完全予約制|登記事項証明書|不動産取得税|介護保険最新情報|半年間|入居申込|CC BY 4\.0|介護老人福祉施設|介護老人保健施設|社会福祉法人|司法書士法人|介護職員等処遇改善加算|いなければ|川崎市老人福祉施設事業協会|月いくら|サービス付き|介護付き|その場|分からなければ|介護サービス|介護保険証|訪問介護|見学時|今すぐ|入所申込|もう一人|特別養護老人ホーム|有料老人ホーム|入居時|退去時|申し込み時|市区町村|地域包括|老人ホーム|グループホーム|ケアマネジャー|ケアマネ|デイサービス|ショートステイ|チェックシート|申込チェックシート|オリックス銀行|オープンデータ|プライバシーポリシー|アフィリエイト|ホームページ|トップページ|まだ不明|別料金|見積書|手数料|権利証|事務所|受付センター|相談センター|支援センター|てくのかわさき|ゆめおおおかオフィスタワー|お金|お知らせ|問い合わせ|もう一度|一人ひとり|一人暮らし|二人|申し込み|申し込ん|申し込め|申し込む|受け付け|受け取|引き出|差し引|書き込|書ききれ|書き加え|書き直|切り取|取り下げ|取り消|取り崩|取り分け|引き継|話し合|歩き回|締め切り|払い戻|払い続け|見積も|組み合わせ|読み込|住み替え|待つ間|家の中|他の人|高齢者|被保険者|自己負担|負担割合証|負担限度額|要介護|要支援|特養|老健|サ高住|成年後見|家族信託|司法書士|行政書士|公正証書|公証人|公証役場|法務局|地域密着型|介護医療院|厚生労働省|全国銀行協会|日本公証人連合会|川崎市|横浜市|住民税|住民票|補足給付|介護保険|介護付き|住宅型)/g;
-  var UNIT = '(?:億|万|千)?(?:円超|円台|円|年度|年分|年|か月分|か月目|か月|月分|月|日|時|分|件|か所|人分|人|％|%|割|点|つ|回|倍|個|歳|条|字|施設|親等|週間|階|枚|通|番地|丁目|番|号館|号室|号|段階|単位|級地|ページ|px)?';
+  var WHOLE = /(高額介護サービス費|おむつ使用証明書|親本人|千人当たり|源泉徴収税額|頻繁に|分かる|専門家|こちらの|認知症|看護師|生活状況等調書|提出し直|重要事項説明書|運転免許証|介護給付費分科会|完全予約制|登記事項証明書|不動産取得税|介護保険最新情報|半年間|入居申込|CC BY 4\.0|介護老人福祉施設|介護老人保健施設|社会福祉法人|司法書士法人|介護職員等処遇改善加算|いなければ|川崎市老人福祉施設事業協会|月いくら|サービス付き|介護付き|その場|分からなければ|介護サービス|介護保険証|訪問介護|見学時|今すぐ|入所申込|もう一人|特別養護老人ホーム|有料老人ホーム|入居時|退去時|申し込み時|市区町村|地域包括|老人ホーム|グループホーム|ケアマネジャー|ケアマネ|デイサービス|ショートステイ|チェックシート|申込チェックシート|オリックス銀行|オープンデータ|プライバシーポリシー|アフィリエイト|ホームページ|トップページ|まだ不明|別料金|見積書|手数料|権利証|事務所|受付センター|相談センター|支援センター|てくのかわさき|ゆめおおおかオフィスタワー|お金|お知らせ|問い合わせ|もう一度|一人ひとり|一人暮らし|二人|申し込み|申し込ん|申し込め|申し込む|受け付け|受け取|引き出|差し引|書き込|書ききれ|書き加え|書き直|切り取|取り下げ|取り消|取り崩|取り分け|引き継|話し合|歩き回|締め切り|払い戻|払い続け|見積も|組み合わせ|読み込|住み替え|待つ間|家の中|他の人|高齢者|被保険者|自己負担|負担割合証|負担限度額|要介護|要支援|特養|老健|サ高住|成年後見|家族信託|司法書士|行政書士|公正証書|公証人|公証役場|法務局|地域密着型|介護医療院|厚生労働省|全国銀行協会|日本公証人連合会|川崎市|横浜市|住民税|住民票|補足給付|介護保険|介護付き|住宅型)/g;
+  var UNIT = '(?:億|万|千)?(?:円超|円台|円|年度|年分|年|か月分|か月目|か月|月分|月|日|時|分|件|か所|人分|人|食分|食|泊|組|名|種|級|問|コース|％|%|割|点|つ|回|倍|個|歳|条|字|施設|親等|週間|階|枚|通|番地|丁目|番|号館|号室|号|段階|単位|級地|ページ|px)?';
   var NOBREAK = [
+    /約?[0-9][0-9,.]*万[0-9][0-9,.]*円(?:以下|未満)?/g,                 // 「82万6,500円以下」
+    /親の夫・妻/g,
+    /例：[0-9][0-9,]*/g,                                              // 「例：150000」
     /あと約?[0-9]+[回日]/g,                                           // 「あと約6回」
     /何年分/g,
     /あと何回|家の生活費/g,                                              // 「あと何回休める？」「家の生活費は？」
@@ -124,11 +127,13 @@
     // 式は、記号と「何がいくら」を1つにする（「＋家族の手取り80,000円」）
     s.replace(/(?:^|[＋−＝])[^＋−＝、。\s]{2,20}円(?=$|[＋−＝])/g, function (m, at) { if (/[＋−＝]/.test(s) && !/まで/.test(m) && m.length < 18) clear(at, at + m.length); else if (/[＋−＝]/.test(s)) { clear(at, at + m.length); out[at + m.search(/[0-9][0-9,.]*円$/)] = 4; } return m; });
     // 長い名前の、ここなら折ってよい所
-    s.replace(/介護保険(?=被保険者証)|ケアマネジャー等(?=意見書)|ユニット型(?=個室)|個室的(?=多床室)|介護付き(?=有料)|サービス付き(?=高齢者)|高齢者向け(?=住宅)|毎月(?=足りない)|超えた額(?=[0-9])|だけなら(?=あと約)|万円未満の(?=人がいる)|円超〜(?=[0-9])|万円まで(?=ごと)|ケアマネ(?=などを)/g, function (m, at) { out[at + m.length] = 2; return m; });
+    s.replace(/ケアマネジャー等(?=意見書)|ユニット型(?=個室)|個室的(?=多床室)|介護付き(?=有料)|サービス付き(?=高齢者)|高齢者向け(?=住宅)|毎月(?=足りない)|超えた額(?=[0-9])|だけなら(?=あと約)|万円未満の(?=人がいる)|円超〜(?=[0-9])|万円まで(?=ごと)|ケアマネ(?=などを)/g, function (m, at) { out[at + m.length] = 2; return m; });
     // ほかに良い所が無い時だけ折ってよい所：長い片仮名の名前・日付の「年」の後・「など」の前・「1,000人｜当たり」
-    s.replace(/プライバシー(?=ポリシー)|源泉徴収(?=税額ま)|宣誓認証）として(?=いました)|都道府県ごとの(?=一覧)|こづかい(?=など)|[0-9]人(?=当たり)|変更(?=（辞退）)|[0-9]年(?=[0-9]+月)|に(?=よって)|川崎市老人福祉施設(?=事業協会)|手続き(?=なしで)/g, function (m, at) { if (at) out[at + m.length] = 4; return m; });
+    s.replace(/プライバシー(?=ポリシー)|源泉徴収(?=税額ま)|宣誓認証）として(?=いました)|都道府県ごとの(?=一覧)|こづかい(?=など)|[0-9]人(?=当たり)|変更(?=（辞退）)|に(?=よって)|川崎市老人福祉施設(?=事業協会)|手続き(?=なしで)/g, function (m, at) { if (at) out[at + m.length] = 4; return m; });
     // 6番＝「反映されて｜いません」「決まって｜いなくても」「教えて｜いただけますか」：本文の段落で、右が大きく空く時だけ
     s.replace(/[てで](?=い(?:ません|ます|ました|ない|なく|る|た)|いただけ)/g, function (m, at) { if (!out[at + 1]) out[at + 1] = 6; return m; });
+    s.replace(/（介護保険被保険者証）(?=の)/g, function (m, at) { for (var k = 1; k < m.length; k++) out[at + k] = 0; out[at + m.length] = 4; return m; });
+    s.replace(/（施設代なども入れた金額）/g, function (m, at) { for (var k = 1; k < m.length; k++) out[at + k] = 0; out[at] = 1; return m; });   // かっこごと次の行へ
     // 終わりの3字までの間では折らない（1〜3字だけ落とさない）。頭の1字も
     var end = s.replace(/\s+$/, '').length;
     for (i = Math.max(1, end - 3); i <= n; i++) out[i] = 0;
@@ -143,10 +148,15 @@
     return out;
   }
 
+  // 本文＝右の端まで字を入れて両端をそろえる文（mitame.css の「折れ方」の1行目と同じ字。変える時は両方）
+  var BUN = ':is(p, li, dd, .warn > strong, .sub, .src-wa, .road-sub, .sum-desc, .ng-t > span, .wait-in, .gyou, .lockline > span, figcaption):not(nav li, .word, .qlist li, .next-grid li, .points li, .iku li, .saki li, .ad-ways li, .stepper li, .road-list li, .sum-card, .pf-calc li, .src-links li, .crumb, .foot-links, .ad-above, .headline:has(.cap-num), .road-cap-sub, .vs-title, .tk-name > .sub, .kw-money, .calc-line, .sg-name, .tk-sum, .hero-cta, .sk, .flabel, td *, th *)';
+
+  var KAMI = '.sheet :is(.card > p, .compare > p, .formula li, .checklist li, .questions li)';   // 紙の、箱の中の文と質問も同じ組み方（mitame.css と同じ字）
+
   /* ---------- 画面に印を入れる ---------- */
   function start(win) {
     var doc = win.document;
-    var TARGET = 'p, li, dd, dt, td, th, h3, h4, label, legend, figcaption, caption, summary, .ward-tbl thead th > span, .sheet h1, .lockline > span, .tk-name, .tk-name > .sub, .sg-addr > span:first-child, .ng-t > span, .ng-t > strong, .more-q a > span:not(.arr), .qlist a > span, .more-t, .more-items > span, .sum-name, .sum-sub, .sum-desc, .road-name, .road-sub, .road-cap-sub, .road-who, .pf-calc li > span, .hl-k, .fill, .wait-in, .brand-caption, .kwb-k, .src-wa';
+    var TARGET = 'p, li, dd, dt, td, th, h3, h4, label, legend, figcaption, caption, summary, .ward-tbl thead th > span, .sheet h1, .lockline > span, .tk-name, .tk-name > .sub, .sg-addr > span:first-child, .ng-t > span, .ng-t > strong, .more-q a > span:not(.arr), .qlist a > span, .more-t, .more-items > span, .sum-name, .sum-sub, .sum-desc, .road-name, .road-sub, .road-cap-sub, .road-who, .pf-calc li > span, .hl-k, .fill, .wait-in, .brand-caption, .kwb-k, .src-wa, .gyou, .w-t > strong, .w-t > span';
     var SKIP = '.src-to, .ad-zone:not(.ad-hiyou), .ad-slot, .ad-label, .sg-links-row, .cf-flow, .hero-cta, .tk-sum, .tk-pt, .cap-num, .stepper, .seg, .ward-tbl td, svg, button, select, option, .app h1, h2';
     var roots = Array.prototype.filter.call(doc.querySelectorAll('.app, .sheet'), Boolean);
     if (!roots.length || !doc.createTreeWalker || !seg) return;
@@ -209,13 +219,14 @@
         runs.push({ marks: marks, nodes: owari(Array.prototype.concat.apply([], got.map(tsutsumu))) });
       });
       el.classList.add('kire');
+      if (el.matches('.tk-name, .tk-name > .sub')) el.setAttribute('data-kotoba', '');   // 選び肢は何行でも言葉のまとまりで折る（1号の決め46）
       Array.prototype.forEach.call(el.querySelectorAll('a'), function (a) { if (a.textContent.trim().length <= 9) a.classList.add('warazu'); });   // 短いリンク（「オリックス銀行」「横浜市」）は、名前の途中で折らない
       done.set(el, el.textContent);
       all = all.filter(function (x) { return x.el !== el && x.el.isConnected; });
       all.push({ el: el, runs: runs, key: '' });
     }
     // 数と単位・「CC BY 4.0」を1つに包む（普通の組み方の時も、ここだけは途中で折らない）
-    var SU = new RegExp('CC BY 4\\.0|確認を：|高額介護サービス費|NAGOYAかいごネット|あと約?[0-9]+[回日]|[0-9]割負担|[0-9]+年[0-9]+か月(?:分)?|(?:安い|高い)施設|真ん中|月いくら|午[前後][0-9]+時|[0-9]+月[0-9]+日|(?:毎?月\\s?)?(?:約\\s?)?[0-9][0-9,.]*' + UNIT + '|毎月', 'g');
+    var SU = new RegExp('CC BY 4\\.0|約?[0-9][0-9,.]*万[0-9][0-9,.]*円|確認を：|例：[0-9][0-9,]*|高額介護サービス費|NAGOYAかいごネット|[0-9]割負担|[0-9]+年[0-9]+か月(?:分)?|(?:安い|高い)施設|真ん中|月いくら|午[前後][0-9]+時|[0-9]+月[0-9]+日|(?:毎?月\\s?)?(?:約\\s?)?[0-9][0-9,.]*' + UNIT + '|毎月', 'g');
     function tsutsumu(node) {
       var res = [], m;
       while (node && !(node.parentNode.classList && node.parentNode.closest('.su'))) {
@@ -243,13 +254,27 @@
     }
 
     /* 幅に合わせて、2番の印のどれを使うかを決める。測ってから、まとめて書く */
-    function fit() {
+    function fit() { masu(); kotoba(); honbunKumu(); hakoKumu(); }
+    // 表のますの、文になっている物（16字から）：言葉で折ると右が大きく空く＝本文と同じ組み方に（mitame.css の td.bun）
+    function masu() {
+      /* 縦に積む表：行の題と中身が上下に並んでいる表に、印を付ける（表の名前では見ない＝幅でも変わるので、置かれた形を見る）。
+         題と中身の間の線は、mitame.css の .tatezumi が外す（設計メモ §6-2・点検＝余白の門の ⑲積） */
+      Array.prototype.forEach.call(doc.querySelectorAll('.app.mi table'), function (t) {
+        t.classList.remove('tatezumi');
+        if (Array.prototype.some.call(t.querySelectorAll('tbody tr > th:first-child'), function (h) { var d = h.nextElementSibling; if (!d) return false; var a = h.getBoundingClientRect(), b = d.getBoundingClientRect(); return a.height > 0 && b.height > 0 && b.top >= a.bottom - 2; })) t.classList.add('tatezumi');
+      });
+      Array.prototype.forEach.call(doc.querySelectorAll('.app.mi .tbl:not(.quick, .plan, .quote, .ward-tbl, .zk-tbl) td'), function (e) {
+        if (!e.classList.contains('bun') && e.textContent.trim().length >= 16 && !/^[0-9,]+万?円/.test(e.textContent) && !/center|right|end/.test(getComputedStyle(e).textAlign)) e.classList.add('bun');
+      });
+    }
+    function kotoba() {
       if (doc.documentElement.clientWidth < 240) return;                 // 写しを撮る道具が、撮る瞬間だけ窓を 4px にする
       var jobs = [], stale = [];
       all = all.filter(function (x) { return x.el.isConnected; });
       all.forEach(function (x) {
         if (!x.el.getClientRects().length) return;
         if (!fresh(x.el)) { done.delete(x.el); stale.push(x.el); return; }
+        if (x.el.matches(KAMI) || (x.el.matches(HONBUN) || x.el.matches('td.bun')) && x.el.closest('.app.mi')) return;                              // 本文は下の honbunKumu
         var cs = getComputedStyle(x.el), box = x.el.getBoundingClientRect();
         var inline = /^inline/.test(cs.display), host = inline ? x.el.parentElement : x.el;
         if (inline) { cs = getComputedStyle(host); box = host.getBoundingClientRect(); }
@@ -258,7 +283,7 @@
         if (x.key === key) return;
         jobs.push({ x: x, key: key, width: width, fs: parseFloat(getComputedStyle(x.el).fontSize), cell: /^(TD|TH)$/.test(x.el.tagName) });
       });
-      if (stale.length) { stale.forEach(mark); return fit(); }
+      if (stale.length) { stale.forEach(mark); return kotoba(); }
       if (!jobs.length) return;
       jobs.forEach(function (j) { j.x.el.classList.remove('soroeru', 'nagai', 'owari', 'owari2', 'tsume'); j.x.el.style.letterSpacing = ''; Array.prototype.forEach.call(j.x.el.querySelectorAll('br.hd'), function (b) { b.remove(); }); j.x.el.classList.add('hakaru'); });
       jobs.forEach(function (j) {
@@ -334,6 +359,248 @@
       if (naga.length) kumu(naga);
       jobs.forEach(function (j) { j.x.key = Math.round(haba(j.x.el)[1]) + '|' + getComputedStyle(j.x.el).fontSize; });
     }
+    /* 本文の組み方（見た目「机と紙」＝右の端まで字を入れて両端をそろえる文）。決まりは1つ（2026-12-25 夜・1号の決め59の「根っこ」）：
+         右の端まで入れる行は、言葉の途中で替わってよい。右を空けて替える行は、言葉・かっこ・日付の切れ目でだけ替える
+       やり方：① 字の間を ±4% の中で段ごとに変え、「字の間が開く行が無い・最後の行が3字以上」になる物を選ぶ
+               ② 残った行を上から見て、替わる所が悪い時だけ、いちばん近い切れ目まで戻して改行（<br class="mae">）を置く
+                  ・日付・額・短いかっこ・英字の名前の途中 ・最後の行が1〜2字だけ ・字の間が1割より開く
+               ③ 割らない物を守るための右の空きは、4字ぶんまで（1号の決め65）。それより空く時は、かっこは中の言葉の切れ目で替える。
+                  だめなら、ほかの字の間（±4%）で組み直して、いちばん空かない物にする。それでもだめな物は、文の方を短くする
+       どの文が本文かは mitame.css の「折れ方」の決まりと同じ（tests/orikata.test.js が、2つが同じかを見る）。
+       画面での点検＝tools/naka_rules.js（余白の門の ⑲。この部品の決まりとは別に、出た形だけを見る） */
+    var HONBUN = BUN, HAKO = /^(inline|contents)$/, KUTEN = /[、。，．）)」』】？！?!・\s]/, AKI = 0.1, KAGIRI = 4, KANKAKU = [0, -0.01, 0.01, -0.02, 0.02, -0.03, 0.03, -0.04, 0.04];
+    var kunda = win.WeakMap ? new WeakMap() : null;
+    function honbunKumu() {
+      if (doc.documentElement.clientWidth < 240 || win.matchMedia('print').matches) return;
+      var J = [];
+      roots.forEach(function (root) {
+        if (!root.matches('.app.mi, .sheet')) return;
+        Array.prototype.forEach.call(root.querySelectorAll(root.matches('.sheet') ? KAMI : HONBUN + ', td.bun'), function (el) {
+          if (el.closest('.ad-zone:not(.ad-hiyou)') || !el.getClientRects().length) return;
+          var cs = getComputedStyle(el); if (cs.textAlign !== 'justify' || HAKO.test(cs.display)) return;
+          var h = haba(el), key = Math.round(h[1]) + '|' + cs.fontSize + '|' + el.textContent, k = kunda.get(el);
+          if (k && k.key === key && k.n === el.getElementsByTagName('*').length) return;
+          J.push({ el: el, key: key, fs: parseFloat(cs.fontSize) });
+        });
+      });
+      if (!J.length) return;
+      J.forEach(function (j) {
+        Array.prototype.forEach.call(j.el.querySelectorAll('br.mae'), function (b) { b.remove(); });
+        j.el.style.removeProperty('letter-spacing'); j.el.style.setProperty('text-align', 'start', 'important');
+      });
+      J.forEach(function (j) { j.g = tsuzuki(j.el); j.best = null; });
+      var rest = J.filter(function (j) { return j.g.length; });
+      KANKAKU.forEach(function (a) {
+        if (!rest.length) return;
+        rest.forEach(function (j) { aida(j, a); });
+        rest = rest.filter(function (j) {
+          var v = hakaru(j), c = Math.abs(a) * 30;
+          v.aki.forEach(function (d) { d += Math.max(0, a); c += d > AKI ? Math.min(6, 2 + (d - AKI) * 40) : d > 0.06 ? (d - 0.06) * 30 : 0; });
+          if (v.owari < 2.9) c += 6;
+          if (!j.best || c < j.best.c - 1e-6) j.best = { c: c, a: a };
+          return c > 0.35;
+        });
+      });
+      J.forEach(function (j) { if (j.best) aida(j, j.best.a); });
+      J.forEach(kuminaosu);
+      J.forEach(function (j) { j.el.style.removeProperty('text-align'); kunda.set(j.el, { key: j.key, n: j.el.getElementsByTagName('*').length }); });
+    }
+    function aida(j, a) { if (a) j.el.style.setProperty('letter-spacing', a + 'em', 'important'); else j.el.style.removeProperty('letter-spacing'); }
+    // その箱が直に持つ字の続き（<br> と、中の別の箱で切れるまで）。mae＝自分で置いた改行では切らない
+    function tsuzuki(el, mae, hd) {                                      // hd＝言葉で折る部品が置いた改行（br.hd）でも切らない
+      var g = [[]];
+      (function walk(e) {
+        Array.prototype.forEach.call(e.childNodes, function (n) {
+          if (n.nodeType === 3) { if (n.data.trim()) g[g.length - 1].push(n); return; }
+          if (n.nodeType !== 1 || n.tagName === 'WBR') return;
+          var d = getComputedStyle(n).display;
+          if (d === 'none' || mae && n.className === 'mae' || hd && n.className === 'hd') return;
+          if (n.tagName === 'BR' || !HAKO.test(d)) { g.push([]); return; }
+          walk(n);
+        });
+      })(el);
+      return g.filter(function (x) { return x.length; });
+    }
+    function gyou(ns) {
+      var L = [];
+      ns.forEach(function (n) { rg.selectNodeContents(n); Array.prototype.forEach.call(rg.getClientRects(), function (c) {
+        if (c.width < 0.5) return;
+        var y = (c.top + c.bottom) / 2, k = L.filter(function (q) { return Math.abs(q.y - y) < 8; })[0];
+        if (!k) L.push(k = { y: y, l: c.left, r: c.right });
+        k.l = Math.min(k.l, c.left); k.r = Math.max(k.r, c.right);
+      }); });
+      return L.sort(function (a, b) { return a.y - b.y; });
+    }
+    // aki＝途中の行ごとの、足りない分の割合／owari＝いちばん短い最後の行の、句点を除いた長さ（字）
+    function hakaru(j) {
+      var h = haba(j.el), v = { aki: [], owari: 99 };
+      j.g.forEach(function (ns) {
+        var L = gyou(ns), z = L[L.length - 1]; if (L.length < 2) return;
+        for (var i = 0; i < L.length - 1; i++) v.aki.push((h[0] + h[1] - L[i].r) / (L[i].r - L[i].l));
+        for (var a = ns.length - 1; a >= 0; a--) for (var k = ns[a].length - 1; k >= 0; k--) {
+          if (KUTEN.test(ns[a].data[k])) continue;
+          rg.setStart(ns[a], k); rg.setEnd(ns[a], k + 1);
+          var c = rg.getBoundingClientRect(); v.owari = Math.min(v.owari, Math.abs((c.top + c.bottom) / 2 - z.y) < 8 ? (c.right - z.l) / j.fs : 0); return;
+        }
+      });
+      return v;
+    }
+    /* 割らない物。字の並びで見るので、リンクや太字をまたいでいてもよい */
+    var HITO = [
+      /(?:(?:令和|平成|昭和)[0-9]+年|[0-9]{4}年)[0-9]+月(?:[0-9]+日|末)?/g, /[0-9]+月[0-9]+日/g, /[0-9]{4}\/[0-9]{2}\/[0-9]{2}/g,
+      new RegExp('約?[0-9][0-9,.]*' + UNIT, 'g'), /約?[0-9][0-9,.]*万[0-9][0-9,.]*円/g,
+      /[（(][^（）()]{1,9}[）)]/g, /[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)+/g, /資料[0-9]+/g, /第[0-9]+表/g, /要(?:介護|支援)[0-9]/g, /[「（][0-9]+\s\S{2}/g
+    ];
+    // 続きごとに1回だけ：ひとまとまりの物の場所と、折ってよい切れ目（言葉の境目。助詞の前では折らない）
+    function yomu(ns) {
+      var s = ns.map(function (n) { return n.data; }).join(''), hito = [], c = cuts(s), kire = [], go = {}, i;
+      HITO.forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(s))) { if (m[0].length > 1) hito.push([m.index, m.index + m[0].length]); } });
+      Array.from(seg.segment(s)).forEach(function (t) { if (t.segment.trim().length > 1) for (i = 1; i < t.segment.length; i++) go[t.index + i] = 1; });   // go＝言葉の途中
+      for (i = 1; i < s.length; i++) if (c[i] && !go[i] && !hito.some(function (h) { return h[0] < i && i < h[1]; })) kire.push(i);
+      // uchi＝9字までのかっこの中の切れ目（「特例減額｜措置」のような漢字の続きは切らない）／kire2＝段のない、言葉の境目ぜんぶ
+      var kakko = hito.filter(function (h) { return /[（(]/.test(s[h[0]]); }), hoka = hito.filter(function (h) { return kakko.indexOf(h) < 0; }), uchi = [], kire2 = [];
+      for (i = 1; i < s.length; i++) {
+        if (go[i] && !(/[てで]/.test(s[i - 1]) && /^(い[まるたな]|いただ)/.test(s.slice(i))) || hoka.some(function (h) { return h[0] < i && i < h[1]; }) || /[（(「『【〔]/.test(s[i - 1]) || /[、。，．）)」』】〕？！?!・ー〜\s]/.test(s[i])) continue;
+        var yoi = /[・、。\s]/.test(s[i - 1]) || s[i] === '約' || /高額介護$/.test(s.slice(0, i)) && /^サービス費/.test(s.slice(i)) || /[てで]/.test(s[i - 1]) && /^(い[まるたな]|いただ|くだ)/.test(s.slice(i)) || /[はがをにのでともへや]/.test(s[i - 1]) && !go[i - 1] && !/[はがをにでともへ]/.test(s[i]) || /[ぁ-ん]/.test(s[i - 1]) && !/[ぁ-ん]/.test(s[i]);
+        var k = kakko.filter(function (h) { return h[0] < i && i < h[1]; })[0];
+        if (k) { if (yoi && i > k[0] + 2 && i < k[1] - 2) uchi.push(i); }
+        else if (yoi || /[一-龠々]/.test(s[i - 1]) !== /[一-龠々]/.test(s[i]) && !/[ぁ-ん]/.test(s[i])) kire2.push(i);
+      }
+      var doko = [];                                                       // 言葉の途中も入れた、割らない物と句読点のほかの全部（右が2字までの行だけに使う）
+      for (i = 1; i < s.length; i++) if (!hito.some(function (h) { return h[0] < i && i < h[1]; }) && !/[（(「『【〔〜\s]/.test(s[i - 1]) && !/[、。，．）)」』】〕？！?!・ー〜ぁぃぅぇぉっゃゅょァィゥェォッャュョ\s]/.test(s[i])) doko.push(i);
+      return { s: s, hito: hito, kire: kire, go: go, uchi: uchi, kire2: kire2, doko: doko };
+    }
+    function basho(ns, m) { for (var a = 0; a < ns.length; a++) { if (m < ns[a].length) return [ns[a], m]; m -= ns[a].length; } return null; }
+    // その行の頭の字が、続きの何字目か（字は上から順に並ぶ＝半分ずつ絞る）
+    function atama(ns, s, y) {
+      var lo = 0, hi = s.length - 1;
+      function shita(i) { while (i < s.length && /\s/.test(s[i])) i++; var p = basho(ns, i); if (!p) return true; rg.setStart(p[0], p[1]); rg.setEnd(p[0], p[1] + 1); var c = rg.getBoundingClientRect(); return !c.width || (c.top + c.bottom) / 2 > y - 8; }
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (shita(mid)) hi = mid; else lo = mid + 1; }
+      while (lo < s.length && /\s/.test(s[lo])) lo++;
+      return lo;
+    }
+    /* 上の行から1つずつ見て、替わる所が悪い行を直す */
+    function naosu(j) {
+      if (!j.g.length) return;
+      var h = haba(j.el), migi = h[0] + h[1], a = Math.max(0, (j.best || 0).a || 0);
+      for (var g = 0; g < j.g.length; g++) {
+        var moto = null, oita = {};
+        for (var kai = 0; kai < 24; kai++) {
+          var ns = tsuzuki(j.el, true)[g]; if (!ns) break;
+          var L = gyou(ns); if (L.length < 2) break;
+          moto = moto || yomu(ns);
+          var A = L.map(function (k, i) { return i ? atama(ns, moto.s, k.y) : 0; }), oku = -1;
+          for (var i = 1; i < L.length && oku < 0; i++) {
+            var m = A[i], ue = A[i - 1]; if (oita[m]) continue;
+            var hito = moto.hito.filter(function (q) { return q[0] < m && m < q[1] && q[0] > ue; }).sort(function (x, y) { return x[0] - y[0]; })[0];   // 入れ子の時は外側
+            var aki = migi - L[i - 1].r, naka = !!moto.go[m], hiraku = aki / (L[i - 1].r - L[i - 1].l) + a > AKI, to;
+            var aku = function (k) { return k > 0 ? (migi - migiNo(ns, moto.s, k)) / j.fs : 99; };   // k の前で替えると、右が何字ぶん空くか
+            if (hito) {                                                            // ひとまとまりの途中 → その手前。4字より空くなら、かっこの中の切れ目
+              oku = modoru(moto, ue, hito[0], true);
+              if (aku(oku) > KAGIRI) [chikai(moto.kire2, ue, hito[0]), chikai(moto.uchi, Math.max(ue, hito[0]), m)].forEach(function (k) { if (k > 0 && aku(k) < aku(oku) - 0.01) oku = k; });
+            } else if (i === L.length - 1 && !tariru(moto.s, m)) {                 // 最後の行が短い → 終わりが3字以上になる切れ目
+              oku = modoru(moto, ue, m, false, true);
+              if (aku(oku) > KAGIRI) { to = chikai(moto.kire2, ue, m, moto.s); if (to > 0 && aku(to) < aku(oku)) oku = to; }
+            } else if (hiraku && !naka) {
+              oku = m;                                                            // 切れ目で替わっている → この行だけ左にそろえる
+              if (aki / j.fs > KAGIRI) moto.uchi.forEach(function (k) {              // かっこごと落ちて4字より空いた → 入る分だけ、かっこの中の切れ目まで上の行に残す
+                if (moto.hito.some(function (q) { return q[0] === m && k > m && k < q[1]; }) && migiNo(ns, moto.s, k) - L[i].l <= aki) oku = k;
+              });
+            } else if (hiraku) {                                                     // 言葉の途中 → 手前の切れ目。空きすぎる時は、右まで入れる
+              to = modoru(moto, ue, m, false);
+              if (aku(to) > KAGIRI) { var t2 = chikai(moto.kire2, ue, m); if (aku(t2) <= KAGIRI) to = t2; else if (aki / j.fs <= 2) to = m; }   // 2字までなら、そこで替えて左にそろえる（字の間を開けない）
+              if (to > 0 && (aki / j.fs > 2 || m - to < 7)) oku = to;
+            }
+          }
+          if (oku <= 0 || oita[oku]) { if (oku > 0) { oita[oku] = 1; continue; } break; }
+          oita[oku] = 1;
+          kaigyou(j, basho(ns, oku));
+        }
+      }
+    }
+    // k の1つ前の字の、右の端
+    function migiNo(ns, s, k) { k--; while (k > 0 && /\s/.test(s[k])) k--; var p = basho(ns, k); if (!p) return 0; rg.setStart(p[0], p[1]); rg.setEnd(p[0], p[1] + 1); return rg.getBoundingClientRect().right; }
+    // ue と m の間（m も入る）の、m にいちばん近い切れ目。s を渡すと、終わりが3字以上になる所だけ
+    function chikai(L, ue, m, s) { for (var i = L.length - 1; i >= 0; i--) if (L[i] <= m && L[i] > ue + 1 && (!s || tariru(s, L[i]))) return L[i]; return -1; }
+    // 出来ばえ（小さいほど良い）：4字より空く行・短い終わり・字の間
+    function ten(j) {
+      var h = haba(j.el), c = Math.abs((j.best || 0).a || 0) * 15; j.waru = false;
+      j.aita = null;                                                       // 4字より空く最初の行（続きの番号・行・その行の頭の字）
+      tsuzuki(j.el, true).forEach(function (ns, g) {
+        var L = gyou(ns), s = ns.map(function (n) { return n.data; }).join('');
+        for (var i = 0; i < L.length - 1; i++) { var d = (h[0] + h[1] - L[i].r) / j.fs; if (d > KAGIRI) { c += 10 + d - KAGIRI; j.waru = true; if (!j.aita) j.aita = { g: g, i: i }; } else if (d > 1.5) c += (d - 1.5) * 0.4; }
+        if (L.length > 1 && !tariru(s, atama(ns, s, L[L.length - 1].y))) { c += 6; j.waru = true; }
+      });
+      return c;
+    }
+    // 1回で4字の中に収まらない時だけ、ほかの字の間でも組んでみて、いちばん良い物にする
+    function kuminaosu(j) {
+      naosu(j); if (!j.best) return;
+      var c = ten(j), hajime = j.best.a, yoi = hajime; if (!j.waru) return;
+      function yaru(a, g, k) { Array.prototype.forEach.call(j.el.querySelectorAll('br.mae'), function (b) { b.remove(); }); j.best.a = a; aida(j, a); j.g = tsuzuki(j.el); if (k) kaigyou(j, basho(j.g[g], k)); naosu(j); }
+      KANKAKU.forEach(function (a) { if (a === hajime) return; yaru(a); var d = ten(j); if (d < c - 1e-6) { c = d; yoi = a; } });
+      if (j.best.a !== yoi) yaru(yoi);
+      // まだ空くなら、その上の行（だめならもう1つ上）を少し早く替えて、言葉を下へ送る。どの行も4字までに収まる組み方があれば、それにする
+      ten(j); if (!j.waru || !j.aita || !j.aita.i) return;
+      var at = j.aita, ns0 = tsuzuki(j.el, true)[at.g], q = yomu(ns0), L0 = gyou(ns0), A0 = L0.map(function (k, i) { return i ? atama(ns0, q.s, k.y) : 0; }), h = haba(j.el), migi = h[0] + h[1], KO = [], best = null;
+      [at.i, at.i - 1].forEach(function (i) { if (i > 0) q.kire2.concat(q.uchi).forEach(function (k) { if (k > A0[i - 1] + 1 && k < A0[i] && (migi - migiNo(ns0, q.s, k)) / j.fs <= KAGIRI && KO.indexOf(k) < 0) KO.push(k); }); });
+      [at.i, at.i - 1].forEach(function (i) { if (i > 0) q.doko.forEach(function (k) { if (k > A0[i - 1] + 1 && k < A0[i] && (migi - migiNo(ns0, q.s, k)) / j.fs <= 1.9 && KO.indexOf(k) < 0) KO.push(k); }); });
+      c = ten(j);
+      KO.forEach(function (k) { yaru(yoi, at.g, k); var d = ten(j); if (d < c - 1e-6) { c = d; best = k; } });
+      yaru(yoi, at.g, best);
+    }
+    /* 選ぶ箱の言葉と説明（.tk-name・その中の .sub）：言葉の切れ目だけで折る決まり（46）のまま、途中の行の右の空きを4字までに。
+       kotoba() で4字より空いた時・「※」が行の終わりに残った時だけ、折る所を選び直す（1行ごとの空きがいちばん小さくなる組） */
+    function hakoKumu() {
+      if (doc.documentElement.clientWidth < 240 || win.matchMedia('print').matches) return;
+      Array.prototype.forEach.call(doc.querySelectorAll('.app.mi .tk-name, .app.mi .tk-name > .sub'), function (el) {
+        if (!el.getClientRects().length) return;
+        var h = haba(el), migi = h[0] + h[1], fs = parseFloat(getComputedStyle(el).fontSize), n = tsuzuki(el, true, true).length;
+        for (var g = 0; g < n; g++) {
+          var ns = tsuzuki(el, true, true)[g], L = gyou(ns); if (L.length < 2) continue;
+          var q = yomu(ns), s = q.s, A = L.map(function (k, i) { return i ? atama(ns, s, k.y) : 0; });
+          if (!L.some(function (k, i) { return i < L.length - 1 && ((migi - k.r) / fs > KAGIRI || /※$/.test(s.slice(0, A[i + 1]))); })) continue;
+          ns.forEach(function (t) { var b = t.previousSibling; if (b && b.className === 'hd') b.remove(); });
+          Array.prototype.forEach.call(el.querySelectorAll('br.hd'), function (b) { if (ns.some(function (t) { return b.compareDocumentPosition(t) & 4; }) && ns.some(function (t) { return b.compareDocumentPosition(t) & 2; })) b.remove(); });
+          el.classList.add('hakaru');
+          var x = [], i, k; for (i = 0; i < s.length; i++) { var p = basho(ns, i); rg.setStart(p[0], p[1]); rg.setEnd(p[0], p[1] + 1); var c = rg.getBoundingClientRect(); x.push(c.width ? [c.left, c.right] : [x.length ? x[i - 1][1] : 0, x.length ? x[i - 1][1] : 0]); }
+          el.classList.remove('hakaru');
+          var KO = [0]; for (i = 2; i < s.length; i++) {
+            if (s[i - 1] === 'も' && /^し[てなまた]/.test(s.slice(i))) { KO.push(i); continue; }   // 「育児も｜している」（区切りの道具は「もし」を1語に数える）
+            if (/[※（(「『週月年約]/.test(s[i - 1]) || /[、。）)」』\s]/.test(s[i])) continue;
+            if (q.kire.indexOf(i) >= 0) KO.push(i); else if (q.kire2.indexOf(i) >= 0 || q.uchi.indexOf(i) >= 0 || /[0-9]万?[円点回日歳]$/.test(s.slice(0, i)) && /^[未以]/.test(s.slice(i)) || /[一-龠]$/.test(s[i - 1]) && /^など/.test(s.slice(i))) { KO.push(i); KO['n' + i] = 1; }
+          }
+          var best = { 0: { c: 0, mae: -1 } }, owari = { c: 1e9 };
+          KO.forEach(function (a, ai) {
+            var B = best[a]; if (!B) return;
+            if (x[s.length - 1][1] - x[a][0] <= h[1] + 0.02) { var o = B.c + 2 + (tariru(s, a) ? 0 : 30); if (o < owari.c) owari = { c: o, mae: a }; }
+            for (k = ai + 1; k < KO.length; k++) {
+              var b = KO[k], w = x[b - 1][1] - x[a][0]; if (w > h[1] + 0.02) break;
+              var d = (h[1] - w) / fs, t = B.c + 2 + d * d * 0.12 + (d > KAGIRI + 0.04 ? 100 + d * 5 : 0) + (KO['n' + b] ? 1 : 0);
+              if (!best[b] || t < best[b].c) best[b] = { c: t, mae: a };
+            }
+          });
+          var kiru2 = []; for (k = owari.mae; k > 0; k = best[k].mae) kiru2.push(k);
+          kiru2.forEach(function (k) { var p = basho(tsuzuki(el, true, true)[g], k), t = p[1] ? p[0].splitText(p[1]) : p[0], br = doc.createElement('br'); br.className = 'hd'; t.parentNode.insertBefore(br, t); });
+        }
+      });
+    }
+    // m から先に、句点を除いて3字あるか
+    function tariru(s, m) { return s.slice(m).replace(/[、。，．）)」』】？！?!・\s]/g, '').length >= 3; }
+    // m より前の、いちばん近い切れ目（soko＝m そのものでよい・owari＝終わりが3字以上になる所）。無ければ -1
+    function modoru(q, ue, m, soko, owari) {
+      while (soko && m > 0 && /[（(「『【〔]/.test(q.s[m - 1])) m--;                // 開きかっこを、行の終わりに残さない
+      if (soko && m > ue && !q.go[m]) return m;
+      for (var i = q.kire.length - 1; i >= 0; i--) { var k = q.kire[i]; if (k > m || (k === m && !soko)) continue; if (k <= ue + 1) break; if (!owari || tariru(q.s, k)) return k; }
+      return -1;
+    }
+    function kaigyou(j, p) {
+      if (!p) return;
+      var n = p[1] ? p[0].splitText(p[1]) : p[0], br = doc.createElement('br'); br.className = 'mae';
+      while (!n.previousSibling && n.parentNode !== j.el && n.parentNode.tagName === 'SPAN') n = n.parentNode;
+      if (n.previousSibling && n.previousSibling.className === 'mae') return;
+      n.parentNode.insertBefore(br, n);
+    }
     /* 2行で入る続き（少しはみ出す物も）：折る所を選ぶ。右の空きは5字分まで・最後の行は5字以上・自然な切れ目を先に。
        2行に入る所が無い時は、字の間を少しだけ（5%まで）詰めて探す。それでも無ければ、言葉ごとに3行 */
     var DAN = [0, 0, 0.3, 1.5, 1.8, 1.8, 1.8], MIJIKA = 2.12;
@@ -341,6 +608,8 @@
       if (r.total <= j.width + 0.02) { x.kire = []; return true; }
       if (r.total > j.width * MIJIKA || !r.marks.length || j.x.el.matches('.calc-line, .sg-name, .fill') || /〒/.test(j.x.el.textContent)) return false;
       var n = r.marks.length, fs = j.fs, best = null;
+      // 選び肢と施設の名前：かっこの中では折らない＝かっこが次の行に入るなら、その手前で折る（2026-12-25 夕）
+      if (j.x.el.matches('.tk-name, .sum-name, h4')) for (var kk = 0; kk < n; kk++) if (/^[（(]/.test(tsugi(r.marks[kk].w, j.x.el)) && r.last - r.xs[kk] <= j.width + 0.02 && r.xs[kk] - r.from <= j.width + 0.02 && j.width - (r.xs[kk] - r.from) <= fs * (j.x.el.matches('h4') ? 10 : 6.5)) { x.kire = [kk]; return true; }
       function ana(w, from, to) { var a = (w - (to - from)) / fs; return to - from > w + 0.02 ? 1e6 : Math.max(0, a - 1.3) * 0.6 + Math.max(0, a - 5) * 4; }
       function owa(w, from) { var a = (r.last - from) / fs; return r.last - from > w + 0.02 ? 1e6 : a < 4.6 ? 4 + (4.6 - a) : 0; }
       // 言葉のまとまりだけだと1行目の右が5字より空く時は、6番の切れ目で折った2行を先に選ぶ（本文の段落だけ。リンク・一覧・足元・電話と時間は、言葉のまとまりのまま）
@@ -470,7 +739,7 @@
     /* 普通の組み方：右の端まで字を詰める。字の間を ±4% の中で段ごとに変え、
        「行の右の穴（数を割らないために空く）が小さい」「最後の行が1〜3字にならない」ものを選ぶ */
     var FUTSUU = '.src-wa, p, li, dd, td, th, figcaption, .tk-name, .tk-name > .sub, .lockline > span, .ng-t > span, .sum-sub, .sum-desc, .road-sub, .road-cap-sub, .more-q a > span:not(.arr), .qlist a > span';
-    var NOFUTSUU = '.kw-money, .echo, [data-kotoba], .calc-line, .headline:has(.cap-num), .pf-calc, .sg-item, .tbl-band, .tbl.quick, .tbl.plan, .tbl.quote, .vs table, thead, .kv';
+    var NOFUTSUU = '.kw-money, .tk-name, .sg-name, .echo, [data-kotoba], .calc-line, .headline:has(.cap-num), .pf-calc, .sg-item, .tbl-band, .tbl.quick, .tbl.plan, .tbl.quote, .vs table, thead, .kv';
     var AIDA = [0, -0.01, 0.01, -0.02, 0.02, -0.03, 0.03, -0.04, 0.04, 0.015, -0.015, 0.025, -0.025, -0.035];
     function wareta(j) { var c = 0; j.x.mamori.forEach(function (e) { if (e.getClientRects().length > 1) c += e.className === 'mamori' ? 1 : 2; }); return c; }   // リンクの中の割れは2つ分に数える
     function kumu(naga) {
@@ -598,6 +867,8 @@
       while ((n = t.nextNode())) { if (!n.length) continue; rg.setStart(n, 0); rg.setEnd(n, 1); var r = rg.getBoundingClientRect(); if (r.width) return r.left; }
       return 0;
     }
+    // 印の次の字
+    function tsugi(w, host) { var t = doc.createTreeWalker(host, 4), n; t.currentNode = w; while ((n = t.nextNode())) if (n.data.trim()) return n.data.trim(); return ''; }
     // 印のすぐ前（before）か後の字の場所
     function side(w, host, before) {
       var t = doc.createTreeWalker(host, 4), n; t.currentNode = w;
@@ -631,7 +902,7 @@
         list.forEach(function (m) {
           var own = m.target.nodeType === 1 && m.target.closest(TARGET);
           Array.prototype.forEach.call(m.addedNodes, function (n) {
-            if (n.nodeType === 1 && (n.tagName === 'WBR' || n.className === 'hd' || n.className === 'ow' || n.classList.contains('ori') || n.classList.contains('kire-in') || n.classList.contains('su') || n.classList.contains('kz') || n.classList.contains('ow2'))) return;
+            if (n.nodeType === 1 && (n.tagName === 'WBR' || n.className === 'hd' || n.className === 'mae' || n.className === 'ow' || n.classList.contains('ori') || n.classList.contains('kire-in') || n.classList.contains('su') || n.classList.contains('kz') || n.classList.contains('ow2'))) return;
             if (n.nodeType === 1 && n.isConnected) { run(n); hit = true; }
             else if (n.nodeType === 3 && own && own.isConnected && (done.get(own) !== own.textContent || !fresh(own))) { mark(own); hit = true; }
           });
@@ -642,5 +913,5 @@
     });
     win.KaigoOrikata = { narau: fit, cuts: cuts };                       // 点検が、畳む所を開いた直後に呼ぶ
   }
-  return { cuts: cuts, start: start };
+  return { cuts: cuts, start: start, BUN: BUN, KAMI: KAMI };
 });

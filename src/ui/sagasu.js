@@ -67,7 +67,7 @@
   /* ---------- URL の # ---------- */
   function readHash() {
     var q = {};
-    location.hash.replace(/^#/, '').split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) q[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); });
+    location.hash.replace(/^#/, '').split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) try { q[x.slice(0, i)] = decodeURIComponent(x.slice(i + 1)); } catch (e) { /* 途中で切れたアドレス（%…）＝無かった事にして、初めの画面で開く */ } });
     return q;
   }
   function writeHash() {
@@ -141,7 +141,7 @@
       '<p class="sg-links-row">' +
       (tel === '?' ? '<span class="sg-none">' + (href ? '電話番号は公式サイトで確認してください' : '電話番号は、市区町村の介護保険の窓口で確認してください。') + '</span>' :   // 国のデータの番号が打ち間違いで、かからない（data/build_sagasu.py の kakaru）
         tel ? '<span class="sg-telbox"><span class="sg-k">電話</span><a class="sg-tel" href="tel:' + esc(tel.replace(/-/g, '')) + '">' + esc(tel) + '</a></span>' : '<span class="sg-none">電話番号の登録なし</span>') +
-      (href ? '<a class="sg-site" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">公式サイト</a>' : '') +
+      (href ? '<a class="sg-site" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">公式サイト</a>' : '<span class="sg-site sg-nashi" aria-hidden="true"></span>') +
       '</p></li>';
   }
 
@@ -150,6 +150,7 @@
     modoruN = 0;
     out.innerHTML =
       '<h3 id="sg-head" class="sg-head">' + esc(name) + 'の' + SHORT[kind] + ' <span class="nw">' + list.length.toLocaleString() + '件</span></h3>' +
+      '<p class="note sg-kazoe">同じ建物でも、国の番号が別なら2件に数えます。</p>' +
       '<p class="sg-caution">この一覧では、空き状況や料金、現在も営業しているかどうかは分かりません。事業所へ電話して確かめてください。</p>' +
       (list.length > FILTER_FROM ? '<div class="sg-filter"><label for="sg-word">町名や事業所名で絞り込む</label><input id="sg-word" type="text" autocomplete="off" placeholder="例：本町"></div>' : '') +
       '<p id="sg-count" class="sg-count" aria-live="polite"></p>' +

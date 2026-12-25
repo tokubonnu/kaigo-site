@@ -41,7 +41,7 @@
   ul, ol { margin: 0 0 1em; }
   strong { font-weight: 700; }
   a { color: var(--ai); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  a:hover { color: var(--ai-deep); text-decoration-thickness: 2px; }
+  @media (hover: hover) { a:hover { color: var(--ai-deep); text-decoration-thickness: 2px; } }
   :focus-visible { outline: 3px solid var(--ai); outline-offset: 3px; }
   .ic { width: 24px; height: 24px; flex: none; display: inline-block; vertical-align: middle; }
 
@@ -65,6 +65,7 @@
   .unit { font-weight: 400; color: var(--ink-2); font-size: 16px; margin-left: .4em; }
   .err { margin: 6px 0 0; color: var(--shu); font-size: 15px; font-weight: 700; flex-basis: 100%; }
   .err::before { content: "！ "; }
+  .err.yomi::before { content: none; } /* 「◯億円として計算しています」＝間違いではない読み返し（src/calc/yomu.js） */
   .err:empty { display: none; }
   .neg { color: var(--shu); font-weight: 700; }
   .unk { color: var(--cha); font-weight: 700; }
@@ -75,14 +76,14 @@
   /* ---- 上の帯 ---- */
   .masthead { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
   .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); text-decoration: none; min-height: 44px; }
-  .brand:hover { color: var(--ink); }
+  @media (hover: hover) { .brand:hover { color: var(--ink); } }
   .brand-mark { width: 40px; height: 40px; border-radius: var(--r); background: var(--ai); color: #fff; display: grid; place-items: center; flex: none; }
   .brand-mark .ic { width: 24px; height: 24px; }
   .brand-name { font-family: var(--serif); font-size: 21px; font-weight: 600; letter-spacing: .04em; line-height: 1.35; }
   .brand-caption { display: block; font-family: var(--sans); font-size: 15px; font-weight: 400; color: var(--ink-2); letter-spacing: .02em; }
   .gnav { display: flex; flex-wrap: wrap; gap: 0 4px; margin-left: -12px; } /* 最初の字を、題の左の端にそろえる */
   .gnav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; color: var(--ink); font-size: 16px; text-decoration: none; border-radius: var(--r); }
-  .gnav a:hover { background: var(--surface); text-decoration: underline; }
+  @media (hover: hover) { .gnav a:hover { background: var(--surface); text-decoration: underline; } }
   .crumb { font-size: 15px; color: var(--ink-2); margin: 16px 0 0; }
   .crumb a { color: var(--ink-2); }
 
@@ -97,7 +98,7 @@
   .app :is(.hero, .qs, .flow-sec, .step, .next-steps, .more-q, .about-site) > div:last-child > :last-child { margin-bottom: 0; }
   .page-top { padding-top: 48px; } /* 題の上はどの幅でも 48px（タブレットの --sec-y 44px だと題の上下比が 1.9 になった・2026-12-11 夜） */
   .band { border: 0; border-image: linear-gradient(to bottom, var(--rule) 0 1px, var(--surface) 1px calc(100% - 1px), var(--rule) calc(100% - 1px)) fill 0 / 0 / 0 100vmax; }
-  .band .qlist a:hover, .band .more-q a:hover, .more-q.band a:hover { background: var(--paper); }
+  @media (hover: hover) { .band .qlist a:hover, .band .more-q a:hover, .more-q.band a:hover { background: var(--paper); } }
   .band .kw-basis:not(.warn) { background: var(--paper); }
 
   /* ---- 冒頭（トップ） ---- */
@@ -107,7 +108,7 @@
   .hero-art { grid-area: art; align-self: center; }
   .hero-art img { display: block; width: 100%; height: auto; }
   .kw-badge { grid-area: badge; align-self: start; display: flex; align-items: center; gap: 16px; margin-top: 28px; padding: 20px; background: var(--paper); border: 1.5px solid var(--kaki); border-left-width: 6px; border-radius: var(--r); color: var(--ink); text-decoration: none; }
-  .kw-badge:hover { background: var(--surface); color: var(--ink); }
+  @media (hover: hover) { .kw-badge:hover { background: var(--surface); color: var(--ink); } }
   .kw-badge > .ic { width: 30px; height: 30px; color: var(--kaki); }
   .kw-badge .arr { color: var(--kaki); }
   .kwb-t { flex: 1; display: flex; flex-direction: column; line-height: 1.6; }
@@ -133,14 +134,14 @@
 
   /* ---- ボタン ---- */
   button { font: inherit; font-size: 17px; font-weight: 700; min-height: 48px; padding: 8px 20px; border-radius: var(--r); cursor: pointer; border: 1.5px solid var(--ai); background: var(--ai); color: #fff; }
-  button:hover { background: var(--ai-deep); border-color: var(--ai-deep); }
+  @media (hover: hover) { button:hover { background: var(--ai-deep); border-color: var(--ai-deep); } }
   button.ghost { background: var(--paper); color: var(--ai); }
-  button.ghost:hover { background: var(--surface); color: var(--ai-deep); }
+  @media (hover: hover) { button.ghost:hover { background: var(--surface); color: var(--ai-deep); } }
   button.small { min-height: 44px; padding: 4px 14px; font-size: 16px; }
   .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0; }
   /* 主ボタン＝アクセントの柿色（1画面に1つ） */
   .btn-cta { display: inline-flex; align-items: center; justify-content: center; gap: 16px; min-height: 58px; padding: 12px 32px; border-radius: var(--r); background: var(--kaki); color: #fff; font-size: 19px; font-weight: 700; text-decoration: none; letter-spacing: .03em; }
-  .btn-cta:hover { background: var(--kaki-deep); color: #fff; text-decoration: none; }
+  @media (hover: hover) { .btn-cta:hover { background: var(--kaki-deep); color: #fff; text-decoration: none; } }
   .btn-cta:focus-visible { outline-color: var(--kaki-deep); }
   .btn-cta .arr { color: #fff; font-size: 26px; }
   .btn-cta.big { min-height: 64px; padding: 14px 40px; font-size: 20px; margin: 0; } /* 字の大きさの .big の上下の空き（.3em・.6em）がボタンに付いていた＝主ボタンの上が 32→38px・下に 12px 余っていた（2026-12-11 夜） */
@@ -154,9 +155,9 @@
   /* ---- こんなことを調べられます／使い方は3ステップ ---- */
   .qlist { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--rule); }
   .qlist a { display: flex; align-items: center; gap: 14px; min-height: 60px; padding: 12px 4px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); font-size: 17px; }
-  .qlist a:hover { background: var(--surface); }
+  @media (hover: hover) { .qlist a:hover { background: var(--surface); } }
   .qlist a > span:not(.arr) { flex: 1; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; } /* 「ほかにも確認できます」と同じ印 */
-  .qlist a:hover > span:not(.arr) { text-decoration-color: var(--ai); }
+  @media (hover: hover) { .qlist a:hover > span:not(.arr) { text-decoration-color: var(--ai); } }
   .qlist .ic { color: var(--ai); }
   /* 使い方は3ステップ：安心の3項目と同じく、見出しの行と説明の行を3つの間でそろえる */
   .flow3 { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto auto; row-gap: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
@@ -199,14 +200,14 @@
   .finput input, .finput select { flex: 1 1 140px; min-width: 0; }
   .finput .unit { margin: 0; white-space: nowrap; }
   input[type="text"], input[type="date"], select { font: inherit; font-size: 18px; width: 100%; min-height: 56px; padding: 8px 14px; border: 1.5px solid var(--field); border-radius: var(--r); background: #fff; color: var(--ink); font-variant-numeric: tabular-nums; }
-  input[type="text"]:hover, select:hover { border-color: var(--ink-2); }
+  @media (hover: hover) { input[type="text"]:hover, select:hover { border-color: var(--ink-2); } }
   input:focus-visible, select:focus-visible { outline: 3px solid var(--ai); outline-offset: 2px; border-color: var(--ai); }
   input::placeholder { color: #6b7480; opacity: 1; }
   input[aria-invalid="true"] { border: 2px solid var(--shu); background: var(--shu-bg); }
   .seg { display: flex; border: 1.5px solid var(--ai); border-radius: var(--r); overflow: hidden; }
   .seg label { position: relative; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 54px; margin: 0; padding: 0 6px; background: #fff; color: var(--ai); font-size: 18px; font-weight: 700; cursor: pointer; }
   .seg label + label { border-left: 1.5px solid var(--ai); }
-  .seg label:hover { background: var(--surface); }
+  @media (hover: hover) { .seg label:hover { background: var(--surface); } }
   .seg label:has(input:checked) { background: var(--ai); color: #fff; }
   .seg label:has(input:checked)::before { content: "✓"; font-size: 16px; }
   .seg input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
@@ -252,7 +253,7 @@
   .pf-calc li + li { border-top: 1px solid var(--ai-line); }
   .pf-calc li > span:last-child { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; margin-left: auto; }
   .btn-line { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 8px 20px; border: 1.5px solid var(--ai); border-radius: var(--r); background: var(--paper); color: var(--ai); font-size: 17px; font-weight: 700; text-decoration: none; }
-  .btn-line:hover { background: var(--surface); color: var(--ai-deep); text-decoration: none; }
+  @media (hover: hover) { .btn-line:hover { background: var(--surface); color: var(--ai-deep); text-decoration: none; } }
   .btn-line .arr { font-size: 22px; }
   .assume { font-size: 16px; line-height: 1.8; margin: 0 0 20px; padding: var(--pad); background: var(--paper); border: 1px solid var(--rule); border-left: 4px solid var(--field); border-radius: var(--r); }
   .caps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 20px 0; border: 1px solid var(--rule); border-radius: var(--r); }
@@ -277,7 +278,7 @@
   summary::-webkit-details-marker { display: none; }
   summary::before { content: "＋"; flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 1.5px solid var(--ai); border-radius: 2px; font-size: 16px; line-height: 1; }
   details[open] > summary::before { content: "－"; }
-  summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+  @media (hover: hover) { summary:hover { text-decoration: underline; text-underline-offset: 4px; } }
   details[open] > summary { margin-bottom: 12px; }
   details.fold { margin: 16px 0 0; border-top: 1px solid var(--rule); }
   details.fold[open] { padding-bottom: 12px; }
@@ -354,7 +355,7 @@
   .next-head h2 { margin: 0; }
   .next-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .next-grid a { height: 100%; display: flex; align-items: center; gap: 16px; padding: var(--pad); border: 1px solid var(--rule); border-radius: var(--r); color: var(--ink); text-decoration: none; background: var(--paper); }
-  .next-grid a:hover { border-color: var(--ai); background: var(--surface); }
+  @media (hover: hover) { .next-grid a:hover { border-color: var(--ai); background: var(--surface); } }
   .ng-icon { color: var(--ai); flex: none; }
   .ng-icon .ic { width: 28px; height: 28px; }
   .ng-t { flex: 1; display: flex; flex-direction: column; gap: 2px; line-height: 1.6; }
@@ -364,7 +365,7 @@
   .more-q li { border-bottom: 1px solid var(--rule); }
   .more-q a { display: flex; align-items: center; gap: 14px; min-height: 64px; height: 100%; padding: 14px 4px; color: var(--ink); text-decoration: none; line-height: 1.6; }
   .more-q a > span:not(.arr) { flex: 1; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
-  .more-q a:hover > span:not(.arr) { text-decoration-color: var(--ai); }
+  @media (hover: hover) { .more-q a:hover > span:not(.arr) { text-decoration-color: var(--ai); } }
   .more-q .ic { color: var(--ai); }
 
   /* ---- 施設の種類と、よく出てくることば ---- */
@@ -460,7 +461,7 @@
   .tk-group legend { float: left; width: 100%; padding: 16px 0 0; font-size: 18px; font-weight: 700; color: var(--ai); }
   .tk-group .sub { margin: 4px 0 8px; }
   .tk-opt { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 54px; margin: 8px 0 0; padding: 8px 14px; border: 1.5px solid var(--rule); border-radius: var(--r); background: #fff; font-size: 17px; line-height: 1.6; cursor: pointer; }
-  .tk-opt:hover { background: var(--surface); }
+  @media (hover: hover) { .tk-opt:hover { background: var(--surface); } }
   .tk-opt:has(input:checked) { border-color: var(--ai); background: var(--result); }
   .tk-opt:focus-within { outline: 3px solid var(--ai); outline-offset: 2px; }
   .tk-opt input { width: 22px; height: 22px; margin: 0; accent-color: var(--ai); }
@@ -593,7 +594,7 @@
   /* A8 の文のリンクをボタンの形に（広告コードは変えない）。表示を数える 1×1 の画像は消さずに、囲みの右下の角へ */
   .ad-in-step [data-ad] a { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 60px; padding: 8px 16px; border-radius: var(--r); background: var(--ai); color: #fff; font-size: 18px; font-weight: 700; line-height: 1.5; text-decoration: none; }
   .ad-in-step [data-ad] a::after { content: ""; flex: none; width: 9px; height: 9px; border-top: 2px solid; border-right: 2px solid; transform: rotate(45deg); }
-  .ad-in-step [data-ad] a:hover { background: var(--ai-deep); color: #fff; }
+  @media (hover: hover) { .ad-in-step [data-ad] a:hover { background: var(--ai-deep); color: #fff; } }
   .ad-in-step [data-ad] img { position: absolute; right: 0; bottom: 0; }
   .ad-foot { margin: 24px calc(-1 * var(--ad-pad)) calc(-1 * var(--ad-pad)); padding: 20px var(--ad-pad); background: var(--surface); border-top: 1px solid var(--rule); }
   .ad-in-step .ad-foot p { margin: 0; max-width: 45em; font-size: 15px; line-height: 1.75; word-break: auto-phrase; text-wrap: pretty; }
@@ -626,7 +627,7 @@
   .preview-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; padding: 12px var(--gutter); background: var(--ink); color: #fff; font-size: 17px; }
   .preview-bar[hidden] { display: none; }
   .preview-bar button { background: #fff; color: var(--ink); border-color: #fff; }
-  .preview-bar button:hover { background: var(--surface); color: var(--ink); }
+  @media (hover: hover) { .preview-bar button:hover { background: var(--surface); color: var(--ink); } }
   .preview-bar button.ghost { background: transparent; color: #fff; border-color: #fff; }
 }
 
@@ -948,8 +949,9 @@
   @media print {
     @page { size: A4; margin: 14mm; }
     body { background: #fff; font-size: 10.5pt; line-height: 1.55; }
-    .app, .preview-bar { display: none !important; }
-    .sheet { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; max-width: none !important; }
+    /* 専用の紙（.sheet）を刷るのは、紙の印（body.kami）がある時と、紙の見本を出している時だけ。ほかは、画面の中身をそのまま刷る（mitame.css の終わり）＝前は白い紙が出ていた（2026-12-25） */
+    body:is(.kami, .previewing) .app, .preview-bar, body:not(.kami, .previewing) .sheet { display: none !important; }
+    body:is(.kami, .previewing) .sheet { display: block !important; margin: 0 !important; padding: 0 !important; border: 0 !important; box-shadow: none !important; max-width: none !important; }
     .sheet .tbl { font-size: 9.5pt; }
     .sheet .tbl tr, .sheet li { break-inside: avoid; }
     .sheet h2, .sheet h3 { break-after: avoid; page-break-after: avoid; }
@@ -1093,7 +1095,7 @@
   .to-top { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; position: fixed; right: 28px; bottom: 28px; z-index: 50; width: 64px; height: 64px; border-radius: 50%; background: var(--ai, #1f4e79); color: #fff; text-decoration: none; font-size: 22px; line-height: 1; box-shadow: 0 4px 14px rgba(0,0,0,.18); opacity: 0; visibility: hidden; transform: translateY(8px); transition: opacity .2s, transform .2s, visibility .2s; }
   .to-top .to-top-t { font-size: 12px; margin-top: 3px; letter-spacing: .05em; }
   .to-top.show { opacity: 1; visibility: visible; transform: none; }
-  .to-top:hover { filter: brightness(1.12); }
+  @media (hover: hover) { .to-top:hover { filter: brightness(1.12); } }
   .to-top:focus-visible { outline: 3px solid var(--kaki, #b4561a); outline-offset: 3px; }
 }
 @media print { .to-top { display: none !important; } }
@@ -1416,6 +1418,7 @@ wbr.off { display: none !important; }
 }
 /* 紙の「額を手で書く所」：月と円を両端に離す＝5けたの額を書ける（画面で見る形・刷った紙の両方） */
 .sheet .fill-l { display: block; }
+.sheet p.meta { text-align: left; } /* 「ご記入いただいた方：」が細い画面で折れた時に、字が行いっぱいに開かないように（2026-12-25） */
 .sheet .fill-en { display: flex; justify-content: space-between; padding-top: 10px; }
 .sheet .fill:has(.fill-en) { min-width: 96px; }
 @media screen {

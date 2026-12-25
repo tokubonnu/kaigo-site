@@ -8,7 +8,7 @@
   .app .answer .zk-kotae > span { display: block; }
 
   /* 横に並ぶ2つ（おむつの2つの札） */
-  .zk-two { list-style: none; padding: 0; margin: var(--box-gap) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .zk-two { list-style: none; padding: 0; margin: var(--box-gap) 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
   .zk-two > li { padding: var(--pad); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); font-weight: 700; line-height: 1.7; }
 
   /* 質問の選び肢：PC とタブレットは2つずつ。奇数の時、最後の1つは横いっぱい */
@@ -27,7 +27,7 @@
   #zk-go { margin-top: 32px; }
   #zk-go[hidden] { display: none; } /* .tool-actions の display に負けないように */
   .zk-keisan { border-color: var(--kaki); }
-  .zk-keisan:hover { border-color: var(--kaki-deep); }
+  @media (hover: hover) { .zk-keisan:hover { border-color: var(--kaki-deep); } }
   .app .tk-group .ftext > .sub { margin: 0; } /* 質問の添え書きの空き（上 4px）が、欄の添え書きにも付いていた */
 
   /* 答えの表と早見表。額は「〜」の後だけで折る（.zk-s＝折らない1つの塊） */
@@ -72,7 +72,7 @@
   .zk-tel td a { display: inline-flex; align-items: center; min-height: 48px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .zk-tel th { vertical-align: middle; }
   .zk-tel tbody th { white-space: nowrap; }
-  .zk-nen :is(th, td) { text-align: center; }
+  .zk-nen :is(th, td) { text-align: center; padding-left: 4px; padding-right: 4px; } /* 年が6つになった分、横の空きを詰める（920px で右が切れない） */
 }
 @media screen and (min-width: 601px) {
   .zk-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -94,6 +94,7 @@
 @media screen and (min-width: 601px) and (max-width: 900px) {
   #zk-q-band-work .tk-name { font-feature-settings: "palt"; letter-spacing: -.04em; }
   #zk-q-band-work .tk-opt { gap: 8px; padding-left: 10px; padding-right: 8px; } /* 「9万9,000円〜23万7,000円未満」を1行に */
+  @media (min-width: 600px) and (max-width: 760px) { .app #zk-q-band-work .tk-opt { gap: 6px; padding-right: 0; } } /* 640px で「住宅ローン控除を受けている」を1行に */
 }
 @media screen and (min-width: 901px) and (max-width: 1023px) {
   .app .zk-kekka .zk-tbl { font-size: 15px; } /* 答えの表と、答えの中に出す早見表：この幅だけ列が細い */
@@ -151,6 +152,7 @@
   .zk-nen caption { grid-column: 1 / -1; }
   .zk-nen :is(th, td) { border-bottom: 0; }
   .zk-nen td { border-left: 0; }
+  .app.mi .zk-nen thead th { border-bottom: 1px solid var(--ito); } /* 左の年と右の期限の行の高さをそろえる（年が6つになった・2026-12-25） */
 }
 
 @media screen and (min-width: 1024px) {
@@ -163,7 +165,8 @@
 /* 印刷の紙（A4・1枚をねらう） */
 @media print {
   .sheet .zk-s { display: inline-block; white-space: nowrap; }
-  .sheet .zk-tbl { font-size: 10pt; }
+  .sheet .tbl-wrap { overflow: visible; }
+  .sheet .zk-tbl { font-size: 10pt; width: calc(100% - 1px); } /* 右の線が紙の端で切れない */
   .sheet .zk-tbl caption { text-align: left; font-weight: 600; margin-bottom: .3em; }
   .sheet .zk-soe { display: block; font-weight: 400; font-size: 9pt; }
   .sheet .zk-tbl tbody td { text-align: right; white-space: nowrap; }

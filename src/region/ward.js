@@ -1,6 +1,6 @@
 /*
  * 川崎市の区のページ（下書き・_draft/kawasaki-<区>.html）の配線：月の予算を1つ入れると、その区で月額が予算以内の施設の数を出す。
- * ・数え方は compare.js と同じ決まり（代表のプランか安い方のプランが「月額≦予算」で、前払金なし）。テスト（tests/ward.test.js）で compare.js と同じ数になるか突き合わせる
+ * ・数え方は compare.js と同じ決まり（書類にある例のどれか1つが「月額≦予算」で、前払金なし）。テスト（tests/ward.test.js）で compare.js と同じ数になるか突き合わせる
  * ・通信しない・保存しない・URLに数字を載せない。広告の設定は読まない
  * ・2027年4月の介護報酬の見直しの後（data.validUntil を過ぎたら）、国の基準で計算した目安（data-until の所）を隠す
  */
@@ -18,7 +18,7 @@
   // 1つの区・1つの種類で、予算以内の数（within）と、前払金のあるプランなら予算以内の数（prepaidOnly）
   function countWithin(data, key, ward, budget) {
     var all = (data.prices[key][ward] || []);
-    var plans = function (p) { return p.length >= 4 ? [[p[0], p[1]], [p[2], p[3]]] : [[p[0], p[1]]]; };
+    var plans = function (p) { var a = []; for (var i = 0; i + 1 < p.length; i += 2) a.push([p[i], p[i + 1]]); return a; };   // 2つずつの組＝書類にある例を全部
     var fits = function (p) { return plans(p).some(function (pl) { return pl[0] <= budget && pl[1] === 0; }); };
     return {
       priced: all.length,
@@ -52,7 +52,7 @@
   }
 
   // 止まった日から出す文。その日が来るまで HTML に文を書かない（2026-12-24：隠しておいても、文字だけ読む検索や AI は今の話として拾う）
-  var STOPPED = '介護保険の料金の見直し（2027年4月）を確かめているところで、今は目安を出していません。';
+  var STOPPED = '2027年度の介護の料金の見直しに合わせて、新しい額を確かめています。今は目安を出していません。';
   function expired(data, today) {
     var d = today || new Date();
     var s = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
@@ -65,17 +65,13 @@
     var inp = doc.querySelector('#w-budget');
     if (!box || !inp || !K || !data) return;
     var ward = box.getAttribute('data-ward');
-    var err = inp.parentNode.querySelector('.err');
     var stopped = expired(data, new Date());
     if (stopped) {
       Array.prototype.forEach.call(doc.querySelectorAll('[data-until]'), function (e) { e.hidden = true; });
       Array.prototype.forEach.call(doc.querySelectorAll('[data-stopped]'), function (e) { e.textContent = STOPPED; e.hidden = false; });
     }
     function update() {
-      var r = K.parseAmount(inp.value, 'yen');
-      var budget = r.ok ? r.value : null;
-      if (!r.ok) { inp.setAttribute('aria-invalid', 'true'); err.textContent = r.error; }
-      else { inp.removeAttribute('aria-invalid'); err.textContent = ''; }
+      var budget = window.KaigoYomu.field(inp, 'yen').value;
       var on = typeof budget === 'number' && budget > 0;
       Array.prototype.forEach.call(doc.querySelectorAll('[data-within]'), function (e) {
         var key = e.getAttribute('data-within');

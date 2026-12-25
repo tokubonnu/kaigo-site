@@ -5,7 +5,7 @@
  */
 (function () {
   'use strict';
-  var K = window.KaigoCalc, R = window.KaigoReport;
+  var K = window.KaigoCalc, R = window.KaigoReport, Y = window.KaigoYomu;
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
   var page = document.body.dataset.entry;
@@ -13,29 +13,20 @@
   if (!page || !out) return;
 
   // 欄を読む：{ 名前: 円 | null }。打ち間違いの欄は null にして、下にひとこと出す
-  var hasError = false;
+  var bad = [];   // 読めない欄の名前
   function read() {
-    hasError = false;
+    bad = [];
     var v = {};
     $$('[data-v]').forEach(function (inp) {
-      var r = K.parseAmount(inp.value, inp.dataset.unit === 'man' ? 'man' : 'yen');
-      var err = inp.parentNode.querySelector('.err');
-      if (!r.ok) {
-        hasError = true;
-        inp.setAttribute('aria-invalid', 'true');
-        if (err) err.textContent = r.error;
-        v[inp.dataset.v] = null;
-        return;
-      }
-      inp.removeAttribute('aria-invalid');
-      if (err) err.textContent = '';
+      var r = Y.field(inp, inp.dataset.unit);
+      if (r.bad) bad.push(r.name);
       v[inp.dataset.v] = r.value;
     });
     var per = $('input[name="period"]:checked');
     v.periodYears = per ? Number(per.value) : 10;
     return v;
   }
-  function wait(names) { return '<p class="wait">「' + names.join('」と「') + '」を入れると、ここに結果が出ます。</p>'; }
+  function wait(names) { return '<p class="wait">「' + names.join('」と「') + '」を入れてください。</p>'; }
   function ym(o) { return o.year + '年' + o.month + '月'; }
 
   /* ---------- ① 家に残る側の生活費 ---------- */
@@ -44,15 +35,16 @@
     var h = [];
     if (v.living !== null) {
       var left = (v.spouse || 0) - v.living;
-      h.push(left >= 0
+      h.push(left > 0
         ? '<p class="step-line">家の生活費は家族の手取りで払えます。月' + R.yen(left) + '残る分は、施設の費用に使えます。</p>'
+        : left === 0 ? '<p class="step-line">家の生活費は、家族の手取りでちょうど払えます。残る分はありません。</p>'
         : '<p class="step-line">家族の手取りだけでは、生活費が<strong>月' + R.yen(-left) + '足りません</strong>。足りない分は、施設に入る本人の手取りから先に確保します。</p>');
       if (v.self !== null) {
         h.push('<p class="calc-line"><span class="nw">本人の手取り' + R.yen(v.self) + '</span><span class="nw">＋家族の手取り' + R.yen(v.spouse || 0) + '</span><span class="nw">−家族の生活費' + R.yen(v.living) + '</span><br>＝<span class="nw">毎月介護に使える手取り<strong>' + R.yen(v.self + (v.spouse || 0) - v.living) + '</strong></span></p>');
       }
     }
     // 「おむつ代・医療費を入れる」は、その欄があるトップページへ（このページには無い欄なので）
-    h.push(R.renderBudget({ facilities: [], household: hh }, { otherHref: './#more-box', otherLabel: 'トップページで費用を追加して計算する' }));
+    h.push(R.renderBudget({ facilities: [], household: hh }, { otherHref: './#more-box', otherLabel: 'ほかの費用も入れて計算する' }));
     // 生活費を先に取らなかった時との違い（取らないと、どれだけ多く見えるか）
     var b = K.budget(hh);
     if (b.ready && b.state === 'ok' && v.living > 0) {
@@ -60,7 +52,7 @@
       var want = v.periodYears;
       var a = b.rows.filter(function (r) { return r.years === want; })[0];
       var n = naive.rows.filter(function (r) { return r.years === want; })[0];
-      h.push('<div class="note"><p><strong>家の生活費を引かないと？</strong></p><p>家の生活費を引かなければ、' + want + '年分で<strong class="nw">月 約' + R.yen(n.careTotal) + '</strong>と出ます（今の結果より<strong>' + R.yen(n.careTotal - a.careTotal) + '多い</strong>）。</p>' +
+      h.push('<div class="note hikanai"><p><strong>家の生活費を引かないと？</strong></p><p>家の生活費を引かなければ、' + want + '年分で<strong class="nw">月 約' + R.yen(n.careTotal) + '</strong>と出ます（今の計算結果より<strong>' + R.yen(n.careTotal - a.careTotal) + '多い</strong>）。</p>' +
         '<p>ただ、その金額を施設に使うと、家の生活費が毎月' + R.yen(v.living) + '不足します。今の結果は、家の生活費を先に確保したあとの金額です。</p></div>');
     }
     return h.join('');
@@ -101,18 +93,22 @@
     var p = K.plan({ S: v.funds, R: 0, F: 0, I: v.income, Q: v.facility, E: v.other || 0 });
     var h = [];
     if (p.state === 'no_drawdown') {
-      h.push('<div class="res-main"><p class="headline">今の手取りで毎月の支払いをまかなえ、<strong>月' + R.yen(p.monthlySurplus) + '残ります。</strong></p></div>');
+      h.push('<div class="res-main"><p class="headline">' + (p.monthlySurplus > 0
+        ? '今の手取りで毎月の支払いをまかなえ、<strong>月' + R.yen(p.monthlySurplus) + '残ります。</strong>'
+        : '今の手取りで、毎月の支払いをちょうどまかなえます。<strong>残る分はありません。</strong>') + '</p></div>');
     } else {
       var now = new Date();
       var y = now.getFullYear(), m = now.getMonth() + 1;
       // 大きな答えは「◯年◯月ごろまで」＝払える最後の月（来月を1か月目として fullMonths か月目）。足りなくなる月（shortMonth）はその翌月
       var last = K.monthAfter(y, m, p.fullMonths);
-      h.push('<div class="res-main"><p class="headline"><strong class="cap-num">' + ym(last) + '<wbr><span class="nw">ごろまで</span></strong></p>');
-      h.push('<p class="headline-sub">今の金額なら' + R.months(p.fullMonths) + '分払え、' + p.shortMonth + 'か月目から不足します。</p>');
-      h.push('<p class="headline-sub">毎月' + R.yen(p.D) + 'を貯金から補うことになります。期間は来月の支払いから数えています。</p></div>');
+      // 30年を超えたら、月を言い切らない（早見表と同じ・2026-12-25。前は「2160年4月ごろまで」と出た）
+      var nagai = p.fullMonths >= R.LONG_MONTHS;
+      h.push('<div class="res-main"><p class="headline"><strong class="cap-num">' + (nagai ? '30年以上' : ym(last) + '<wbr><span class="nw">ごろまで</span>') + '</strong></p>');
+      h.push('<p class="headline-sub">' + (nagai ? '今の金額なら、30年以上払えます。' : '今の金額なら' + R.months(p.fullMonths) + '分払え、' + p.shortMonth + 'か月目から不足します。') + '</p>');
+      h.push('<p class="headline-sub">毎月' + R.yen(p.D) + 'を貯金から補います。期間は来月の支払いから数えました。</p></div>');
       if (v.other === null) h.push('<p class="note">' + OTHER_EMPTY + '</p>');
-      if (p.fullMonths > 12) {
-        h.push('<p class="assume">支払いに使える貯金が残り1年分になるのは、<strong>' + ym(K.monthAfter(y, m, p.shortMonth - 12)) + 'ごろ</strong>。それまでに相談先や負担を軽くする制度を確認できます。</p>');
+      if (nagai) { /* 30年以上先の月は言わない */ } else if (p.fullMonths > 12) {
+        h.push('<p class="assume">支払いに使える貯金が残り1年分になるのは、<strong>' + ym(K.monthAfter(y, m, p.shortMonth - 12)) + 'ごろ</strong>。それまでに、相談先や負担を軽くする制度を確認しておきましょう。</p>');
       } else {
         h.push('<p class="assume">下の相談先の<strong>1と2</strong>から、早めに確認を。</p>');
       }
@@ -126,11 +122,11 @@
   var RENDER = { nokoru: nokoru, chokin: chokin, harae: harae };
   function update() {
     var v = read();
-    // 家に残る側のページは書き直し版 §11f の文、早見表・払えなくなる月のページはトップページと同じ文（§12e・§13d）
-    var errLine = !hasError ? '' : '<p class="warn"><strong>！のある欄は、今の結果に含まれていません。</strong>修正すると反映されます。</p>';
-    out.innerHTML = errLine + RENDER[page](v);
+    out.innerHTML = bad.length ? Y.stop(bad) : RENDER[page](v);
   }
   document.addEventListener('input', update);
   document.addEventListener('change', update);
+  Y.hirakuPrint();
+  Y.hiGaKawattara(update);   // 「◯年◯月ごろまで」は今日から数える
   update();
 })();

@@ -41,10 +41,11 @@
   };
   // ヘルパー 1回の基本の単位
   var HELP = {
-    s30: { name: '体の手伝い 30分未満', units: 244 },
+    s20: { name: '体の手伝い 20分未満', units: 163 },            // 2026-12-25 に分けた（前は「30分未満」1つで、20分未満の人も244で数えていた）
+    s30: { name: '体の手伝い 20分以上30分未満', units: 244 },
     s60: { name: '体の手伝い 30分〜1時間未満', units: 387 },
     s90: { name: '体の手伝い 1時間〜1時間半未満', units: 567 },
-    k45: { name: '家事 45分未満', units: 179 },
+    k45: { name: '家事 20分以上45分未満', units: 179 },
     k46: { name: '家事 45分以上', units: 220 }
   };
   // 「国の平均」の元＝国の統計（介護給付費等実態統計 2026年9月審査分・介護給付費分科会 第271回 資料1）。直すのはここだけ
@@ -106,22 +107,30 @@
   function stayU(u, t) { return t > 0 ? t * u.stay + u.ride * ceil(t, 2) + u.stayMonth : 0; }
   function helpU(u, n) { return n * u.help; }
 
-  /* ---------- ⑥〜⑨ 月の額（p＝lo か hi・n＝{ day, stay, help } の月の回数） ---------- */
-  function moneyOne(x, p, n) {
+  // 「ほかに利用している介護サービス」の円は、月の額に足すだけ。単位には直さない（2026-12-25 Astra 5回目 🔴・決め69）：
+  //  円には枠に数えない加算が混ざり、単価も違う＝円から単位は決まらない。1円＝1単位（〜4回目）も、11.40〜10円の幅（4回目の直し）も外れた
+
+  /* ---------- ⑥〜⑨ 月の額（p＝lo か hi・n＝{ day, stay, help } の月の回数） ----------
+     hami＝はみ出す分を、枠から数えずに決めてある時（{ key, units }）。ケアマネさんに聞いた残りの単位から数える時だけ使う
+     zen＝別表の「利用者負担（全額負担分）」の円。その額をそのまま足し、同じ額をサービスの費用（1〜3割の側）から引く＝2回数えない。
+     ほかのサービスもある家は、どちらの分かが決まらない＝下は画面のサービスの分・上はほかのサービスの分と見る */
+  function moneyOne(x, p, n, hami, zen) {
     var u = units(x)[p], out = p === 'hi' ? HI.outside : 0, cut = 10 - x.rate;
     var use = { stay: stayU(u, n.stay), day: dayU(u, n.day), help: helpU(u, n.help) };
     var extra = { stay: out * n.stay, day: out * n.day, help: 0 };
-    var over = Math.max(0, use.stay + use.day + use.help + ceil(x.other, x.rate) - WAKU[x.level - 1]);
+    var over = hami ? hami.units : Math.max(0, use.stay + use.day + use.help - WAKU[x.level - 1]), hiku = zen && (p === 'lo' || !x.other) ? zen : 0;
     var r = { over: 0, self: 0, part: {}, units: use, overUnits: over };
     // はみ出した分は、泊まり → デイ → ヘルパーの順に当てる
     ['stay', 'day', 'help'].forEach(function (k) {
-      var e = Math.min(over, use[k]); over -= e;
+      var e = hami && hami.key !== k ? 0 : Math.min(over, use[k]); over -= e;
       var base = use[k] - e + extra[k];
       var cost = div((base + round(base * KASAN[k][p], 1000)) * TANKA[k][p], 100);
+      var h = Math.min(hiku, cost); hiku -= h; cost -= h;
       r.part[k] = cost - div(cost * cut, 10);
       r.self += r.part[k];
       r.over += div((e + round(e * KASAN[k][p], 1000)) * TANKA[k][p], 100);
     });
+    if (zen) r.over = zen;
     var st = STAGES[x.stage];
     r.lunch = n.day * x.lunch;
     r.board = n.stay * (st.food + st.room[x.room]);
@@ -129,41 +138,65 @@
     r.back = Math.max(0, r.self + x.other - st.cap);
     return r;
   }
+  function capsOf(stage) { return stage === '3a' || stage === '3b' || stage === '4n' ? [15000, 24600] : [STAGES[stage].cap]; }
   function counts(x) { return { day: times(x.day, x.stay), stay: x.stay, help: times(x.help, x.stay) }; }
 
-  function money(x0) {
-    var x = norm(x0), n = counts(x), lo = moneyOne(x, 'lo', n), hi = moneyOne(x, 'hi', n);
+  // 別表から聞いた数で、何が分かるか。N＝残りの単位・Y＝「利用者負担（全額負担分）」の円（どちらも、空欄は null）
+  //  zen＝超えた分の額が分かっている／naka＝超えていない（残りが1以上か、全額負担分が0円）／kara＝分からない。
+  //  残りが0だけでは、ちょうど使い切ったのか、もう超えているのかが決まらない＝kara（Astra 5回目 🔴2）
+  function jokyo(N, Y) { return Y > 0 ? 'zen' : N > 0 || Y === 0 ? 'naka' : 'kara'; }
+  function nokoru(N, Y) { return Y > 0 ? 0 : N === undefined ? null : N; }
+
+  // 増やす分が残りの単位を超えたら、超えた分は全額自己負担（2026-12-25 Astra 3回目 🔴1：残り0でも、保険が使える額が出ていた）
+  function money(x0, N, Y) {
+    var x = norm(x0), n = counts(x), jo = jokyo(N, Y), nashi = { units: 0 }, R = nokoru(N, Y);
+    var kLo = moneyOne(x, 'lo', n), kHi = moneyOne(x, 'hi', n);      // 画面で回数を入れたサービスだけで数えた額
+    var lo = jo === 'kara' ? kLo : moneyOne(x, 'lo', n, nashi, Y), hi = jo === 'kara' ? kHi : moneyOne(x, 'hi', n, nashi, Y);
     // ⑩ 1回（1日）足して、もう一度数えた額との差。ほかの回数は変えない
     function plus(k) {
       var m = { day: n.day, stay: n.stay, help: n.help }; m[k]++;
+      if (R !== null) {
+        var r = ['lo', 'hi'].map(function (p) {
+          var mae = moneyOne(x, p, n, { key: k, units: 0 }), tasu = moneyOne(x, p, m, { key: k, units: 0 }).units[k] - mae.units[k], o = Math.max(0, tasu - R);
+          return { yen: moneyOne(x, p, m, { key: k, units: o }).total - mae.total, over: o > 0 };
+        });
+        return { lo: r[0].yen, hi: r[1].yen, over: r[0].over || r[1].over };
+      }
       var a = moneyOne(x, 'lo', m), b = moneyOne(x, 'hi', m);
-      return { lo: a.total - lo.total, hi: b.total - hi.total, over: a.overUnits > 0 || b.overUnits > 0 };   // over＝増やした後に、枠をはみ出す
+      return { lo: a.total - kLo.total, hi: b.total - kHi.total, over: a.overUnits > 0 || b.overUnits > 0 };   // over＝増やした後に、枠をはみ出す
     }
+    // 後から戻る額：第3段階①・②と「認定なし（住民税がかからない世帯）」は、月の上限が15,000円の人と24,600円の人がいる＝両方の幅で出す（2026-12-25）
+    var caps = capsOf(x.stage), backs = [];
+    [lo, hi].forEach(function (r) { caps.forEach(function (c) { backs.push(Math.max(0, r.self + x.other - c)); }); });
+    if (caps.length > 1) { lo.back = Math.min.apply(null, backs); hi.back = Math.max.apply(null, backs); }
     return { counts: n, lo: lo, hi: hi, plus: { day: plus('day'), stay: plus('stay'), help: plus('help') } };
   }
 
   /* ---------- ④⑤ あと何回 ---------- */
   function usedUnits(x0, p) {
     var x = norm(x0), n = counts(x), u = units(x)[p];
-    return dayU(u, n.day) + stayU(u, n.stay) + helpU(u, n.help) + ceil(x.other, x.rate);
+    return dayU(u, n.day) + stayU(u, n.stay) + helpU(u, n.help);
   }
   function most(from, to, ok) { for (var t = to; t >= from; t--) if (ok(t)) return t; return -1; }
 
   function left(x0) {
-    var x = norm(x0), waku = WAKU[x.level - 1], X = ceil(x.other, x.rate), n = counts(x), all = units(x);
+    var x = norm(x0), waku = WAKU[x.level - 1], n = counts(x), all = units(x);
     if (!x.day && !x.stay && !x.help) return { state: 'zero' };
     var used = { lo: usedUnits(x, 'lo'), avg: usedUnits(x, 'avg'), few: usedUnits(x, 'few') };
+    // over＝画面で回数を入れたサービスだけで、一番少なく見ても枠を超える。ほかのサービスの分は入っていない
     var state = used.few <= waku ? 'both' : used.avg <= waku ? 'avg' : used.lo <= waku ? 'edge' : 'over';
     var many = { day: timesMany(x.day, x.stay), help: timesMany(x.help, x.stay) };
     function one(p) {
       var u = all[p];
       // デイ：ヘルパーは多い月の回数で数える
-      var d = most(0, DAYS - x.stay, function (t) { return dayU(u, t) + stayU(u, x.stay) + helpU(u, many.help) + X <= waku; });
+      var d = most(0, DAYS - x.stay, function (t) { return dayU(u, t) + stayU(u, x.stay) + helpU(u, many.help) <= waku; });
       // 泊まり：ふつう＝30日の月で、泊まりの日もデイを休まないと置く／少なめ＝多い月の回数
       var base = p === 'avg' ? dayU(u, times(x.day, 0)) + helpU(u, times(x.help, 0)) : dayU(u, many.day) + helpU(u, many.help);
       var s = x.stay;
-      while (s + 1 <= STAY_MAX && base + stayU(u, s + 1) + X <= waku) s++;
-      var h = div(waku - X - dayU(u, many.day) - stayU(u, x.stay), u.help);
+      // 「デイは減らさずに」＝泊まれるのは、30日からデイの日を引いた日数まで
+      while (s + 1 <= Math.min(STAY_MAX, DAYS - n.day) && base + stayU(u, s + 1) <= waku) s++;
+      // 「泊まる日はヘルパーを休む」＝家にいる日が1日も無ければ、増やせない（30日泊まる家に「あと約16回」と出ていた・2026-12-25）
+      var h = x.stay >= DAYS ? 0 : div(waku - dayU(u, many.day) - stayU(u, x.stay), u.help);
       return { day: Math.max(0, d - n.day), dayAll: d, stay: s - x.stay, stayAll: s, help: Math.max(0, h - n.help) };
     }
     var avg = one('avg'), few = one('few');
@@ -179,8 +212,8 @@
     function one(p) {
       var u = all[p], d, s;
       d = most(0, Math.max(0, DAYS - x.stay - n.day), function (t) { return t * u.day + (t && !n.day ? u.dayMonth : 0) <= N; });
-      s = most(0, Math.max(0, STAY_MAX - x.stay), function (t) { return t * u.stay + u.ride * ceil(t, 2) + (t && !x.stay ? u.stayMonth : 0) <= N; });
-      return { day: d, stay: s, stayAll: x.stay + s, help: div(N, u.help) };
+      s = most(0, Math.max(0, Math.min(STAY_MAX, DAYS - n.day) - x.stay), function (t) { return t * u.stay + u.ride * ceil(t, 2) + (t && !x.stay ? u.stayMonth : 0) <= N; });
+      return { day: d, stay: s, stayAll: x.stay + s, help: x.stay >= DAYS ? 0 : div(N, u.help) };
     }
     var avg = one('avg'), few = one('few');
     return { state: 'asked', units: N, avg: avg, few: few, half: avg.stayAll >= STAY_MAX || few.stayAll >= STAY_MAX };
@@ -212,8 +245,8 @@
   }
 
   return {
-    VALID_UNTIL: VALID_UNTIL, WAKU: WAKU, DAY: DAY, HELP: HELP, ROOMS: ROOMS, STAGES: STAGES, EXAMPLE: EXAMPLE,
-    norm: norm, times: times, timesMany: timesMany, units: units, usedUnits: usedUnits, counts: counts, money: money, left: left, leftFromUnits: leftFromUnits,
+    VALID_UNTIL: VALID_UNTIL, DAYS: DAYS, WAKU: WAKU, DAY: DAY, HELP: HELP, ROOMS: ROOMS, STAGES: STAGES, EXAMPLE: EXAMPLE,
+    norm: norm, times: times, timesMany: timesMany, units: units, usedUnits: usedUnits, counts: counts, capsOf: capsOf, jokyo: jokyo, nokoru: nokoru, money: money, left: left, leftFromUnits: leftFromUnits,
     quick: quick, expired: expired
   };
 });

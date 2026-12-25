@@ -20,6 +20,7 @@
   /* ---- 3 月の費用 ---- */
   .answer { scroll-margin-top: 16px; }
   .zt-joken { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 0 28px; }
+  .app .warn + .zt-joken { margin-top: 24px; }
   .app .zt-joken li { margin: 0; font-size: 17px; line-height: 1.65; }
   .zt-k { white-space: nowrap; }
   .zt-k wbr { display: none !important; } /* 額は途中で折らない */
@@ -67,7 +68,7 @@
   .zt-chui > li::before { content: ""; position: absolute; left: 2px; top: calc(14px + .58em); width: 9px; height: 9px; background: var(--ai); }
   .app .zt-meyasu { margin: 12px 0 0; }
   button.btn-cta { border-color: var(--kaki); }
-  button.btn-cta:hover { border-color: var(--kaki-deep); }
+  @media (hover: hover) { button.btn-cta:hover { border-color: var(--kaki-deep); } }
 
   /* ---- 2 入れる欄：1つの問いごとに線で区切る。続きの問いは、同じ区切りの中に ---- */
   #zt-tool:focus { outline: none; }
@@ -115,7 +116,7 @@
 /* PC・タブレットの欄の右の幅 */
 @media screen and (min-width: 1024px) {
   .zt-f > .fcard:not(:has(.ficon)) { grid-template-columns: minmax(0, 1fr) 280px; }
-  .zt-n-in > .fcard:not(:has(.ficon)) { grid-template-columns: auto minmax(0, 1fr); column-gap: 32px; }
+  .zt-n-in > .fcard:not(:has(.ficon)) { grid-template-columns: 200px minmax(0, 1fr); column-gap: 32px; }
   .zt-n-in .finput input { flex: 0 1 240px; }
   .zt-n-in > .fcard { align-items: start; } /* 間違いの文が出ても「残りの単位」の字は欄の高さの真ん中のまま */
   .zt-n-in > .fcard .ftext { padding-top: 14px; }

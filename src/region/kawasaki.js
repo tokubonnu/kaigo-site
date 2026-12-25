@@ -4,28 +4,20 @@
  */
 (function () {
   'use strict';
-  var K = window.KaigoCalc, R = window.KaigoReport, C = window.KaigoCompare, D = window.KaigoKawasakiData;
+  var K = window.KaigoCalc, R = window.KaigoReport, C = window.KaigoCompare, D = window.KaigoKawasakiData, Y = window.KaigoYomu;
   var $ = function (s) { return document.querySelector(s); };
   var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
-  if (!K || !R || !C || !D || !$('#kawasaki-result')) return;
+  if (!K || !R || !C || !D || !Y || !$('#kawasaki-result')) return;
 
-  var hasError = false;
+  var bad = [];   // 読めない欄の名前
   function readAmount(inp) {
-    var r = K.parseAmount(inp.value, inp.dataset.unit === 'man' ? 'man' : 'yen');
-    var err = inp.parentNode.querySelector('.err');
-    if (!r.ok) {
-      hasError = true;
-      inp.setAttribute('aria-invalid', 'true');
-      if (err) err.textContent = r.error;
-      return null;
-    }
-    inp.removeAttribute('aria-invalid');
-    if (err) err.textContent = '';
+    var r = Y.field(inp, inp.dataset.unit);
+    if (r.bad) bad.push(r.name);
     return r.value;
   }
 
   function household() {
-    hasError = false;
+    bad = [];
     var per = $('input[name="k-period"]:checked');
     var hh = { mode: 'detail', support: 0, periodYears: per ? Number(per.value) : 10 };
     $$('[data-k]').forEach(function (inp) { hh[inp.dataset.k] = readAmount(inp); });
@@ -43,12 +35,12 @@
 
   function update() {
     var hh = household();
-    var errLine = hasError ? '<p class="warn"><strong>！のある欄は、今の結果に含まれていません。</strong>修正すると反映されます。</p>' : '';
-    $('#budget-result').innerHTML = errLine + R.renderBudget({ facilities: [], household: hh });
-    $('#budget-echo').textContent = R.renderBudgetEcho({ facilities: [], household: hh });
+    var ng = bad.length > 0;   // 読めない欄がある間は、予算も、予算以内の数も出さない
+    $('#budget-result').innerHTML = ng ? Y.stop(bad) : R.renderBudget({ facilities: [], household: hh });
+    $('#budget-echo').textContent = ng ? '' : R.renderBudgetEcho({ facilities: [], household: hh });
     var sp = $('.stepper'); // 進み具合：予算が出たら「2 結果」まで進める
-    if (sp) sp.dataset.at = K.budget(hh).ready ? '2' : '1';
-    var bf = budgetFor(hh);
+    if (sp) sp.dataset.at = !ng && K.budget(hh).ready ? '2' : '1';
+    var bf = ng ? { budget: null, kind: null } : budgetFor(hh);
     var r = C.compare(D, { budget: bf.budget, kind: bf.kind, entry: hh.entryBudget, ward: $('#k-ward').value, level: $('#k-level').value, today: new Date() });
     $('#kawasaki-result').innerHTML = C.render(D, r);
   }
@@ -88,10 +80,14 @@
     var first = box.querySelector('input');
     if (first) first.focus({ preventScroll: true });
   });
-  // 冒頭のまとめの特養の目安：期限（2027年4月の介護報酬の見直し）を過ぎたら隠して「確認中」を出す（作り直す前の HTML でも止まる）
-  if (C.expired(D, new Date())) {
+  // 冒頭のまとめの特養の目安：期限（2027年4月の介護報酬の見直し）を過ぎたら隠して「確認中」を出す（作り直す前の HTML でも止まる）。開いたまま日をまたいだ時も同じ
+  function kigen() {
+    if (!C.expired(D, new Date())) return;
     $$('.answer [data-until]').forEach(function (e) { e.hidden = true; });
     $$('.answer [data-stopped]').forEach(function (e) { e.textContent = C.STOPPED_LINE; e.hidden = false; });
   }
+  kigen();
+  Y.hiGaKawattara(function () { kigen(); update(); });
+  Y.hirakuPrint();
   update();
 })();

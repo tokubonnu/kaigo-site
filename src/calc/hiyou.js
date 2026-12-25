@@ -55,8 +55,10 @@
   function feeKey(stage) { return stage === '4n' ? '4' : stage; }
   // 職員の処遇の加算（介護職員等処遇改善加算）の率（1000分の）：（Ⅳ）113〜（Ⅰ）ロ 176
   var SHOGU = { low: 113, high: 176 };
+  var SHOGU_ALL = [113, 136, 159, 163, 172, 176];           // （Ⅳ）（Ⅲ）（Ⅱ）イ（Ⅰ）イ（Ⅱ）ロ（Ⅰ）ロ
   // 1単位の単価（円の100倍＝小数を避ける）。地域で 10円〜10.90円
   var PRICE_X100 = { low: 1000, high: 1090 };
+  var PRICE_ALL = [1000, 1014, 1027, 1045, 1054, 1068, 1072, 1090];   // その他・7級地〜1級地（人件費45%の群・mhlw_unit_yen）
   // 介護の自己負担の月の上限（高額介護サービス費）。
   //  kazei（2割・3割の人に聞く・本人か同じ世帯の65歳以上の人の課税所得）：a＝380万円未満・b＝380万〜690万円未満・c＝690万円以上
   //  nenkin（住民税がかからない世帯で認定なしの人に聞く）：le＝年金などが年82.65万円以下（15,000円）・gt＝こえる（24,600円）
@@ -102,13 +104,22 @@
     var stage = effectiveStage(o.stage, rate);
     var cap = capFor(stage, rate, o.kazei, o.nenkin);
     if (!cap) return null;
+    // 食費と部屋代の段階は、遺族年金・障害年金も入れて決まる。月の上限は、入れずに決まる＝第3段階①・②の人は、上限が15,000円の人と24,600円の人がいる（2026-12-25。②は Astra 2回目で足した：老齢70万＋遺族60万の人）
+    var capLow = stage === '3a' || stage === '3b' ? CAP.stage12 : cap;
     var lo = careSelf(r.units[level], PRICE_X100.low, rate);
     var hi = careSelf(r.units[level], PRICE_X100.high, rate);
-    var care = { low: Math.min(lo.self, cap), high: Math.min(hi.self, cap), rawLow: lo.self, rawHigh: hi.self, cap: cap, capped: hi.self > cap };
-    // 処遇改善の加算がついた時に、介護の分がどれだけ上がるか（上限を当てた後）：低い端＝（Ⅳ）・10円、高い端＝（Ⅰ）ロ・10.90円
-    var kLo = Math.min(careSelf(r.units[level], PRICE_X100.low, rate, SHOGU.low).self, cap);
-    var kHi = Math.min(careSelf(r.units[level], PRICE_X100.high, rate, SHOGU.high).self, cap);
-    var shogu = { low: kLo - care.low, high: kHi - care.high };
+    var care = { low: Math.min(lo.self, capLow), high: Math.min(hi.self, cap), rawLow: lo.self, rawHigh: hi.self, cap: cap, capLow: capLow, capped: hi.self > cap };
+    // 処遇改善の加算がついた時に、介護の分がどれだけ上がるか（上限を当てた後）：同じ地域・同じ上限のまま、つく前と後の差を取り、その中の一番少ない差と多い差
+    //  （2026-12-25 前は「低い地域・低い上限」と「高い地域・高い上限」の2通りだけを見て、一番多い差を落としていた）
+    var ups = [];
+    PRICE_ALL.forEach(function (p) {
+      var mae = careSelf(r.units[level], p, rate).self;
+      SHOGU_ALL.forEach(function (k) {
+        var ato = careSelf(r.units[level], p, rate, k).self;
+        [capLow, cap].forEach(function (c) { ups.push(Math.min(ato, c) - Math.min(mae, c)); });
+      });
+    });
+    var shogu = { low: Math.min.apply(null, ups), high: Math.max.apply(null, ups) };
     var fk = feeKey(stage);
     var roomDay = ROOM_DAY[r.key][fk], foodDay = FOOD_DAY[fk];
     var other = Math.max(0, Math.floor(Number(o.other) || 0));
@@ -156,7 +167,7 @@
   function yen(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
 
   return {
-    VALID_UNTIL: VALID_UNTIL, DAYS: DAYS, ROOMS: ROOMS, STAGES: STAGES, ROOM_DAY: ROOM_DAY, FOOD_DAY: FOOD_DAY, PRICE_X100: PRICE_X100, CAP: CAP, SHOGU: SHOGU,
+    VALID_UNTIL: VALID_UNTIL, DAYS: DAYS, ROOMS: ROOMS, STAGES: STAGES, ROOM_DAY: ROOM_DAY, FOOD_DAY: FOOD_DAY, PRICE_X100: PRICE_X100, PRICE_ALL: PRICE_ALL, CAP: CAP, SHOGU: SHOGU, SHOGU_ALL: SHOGU_ALL,
     careSelf: careSelf, capFor: capFor, effectiveStage: effectiveStage, monthly: monthly, roomFoodTable: roomFoodTable, range1wari: range1wari,
     expired: expired, man: man, yen: yen
   };

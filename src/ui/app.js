@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var K = window.KaigoCalc, R = window.KaigoReport, DEMO = window.KaigoDemo;
+  var K = window.KaigoCalc, R = window.KaigoReport, Y = window.KaigoYomu, DEMO = window.KaigoDemo;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var uid = 0;
@@ -53,24 +53,17 @@
   }
 
   /* ---------- 入力を読む ---------- */
-  var hasError = false;
-  function readAmount(inp) {
-    var unit = inp.dataset.unit === 'man' ? 'man' : 'yen';
-    var r = inp.dataset.i === 'visits' ? K.parseAmount(inp.value, 'yen') : K.parseAmount(inp.value, unit);
-    var err = inp.parentNode.querySelector('.err');
-    if (!r.ok) {
-      hasError = true;
-      inp.setAttribute('aria-invalid', 'true');
-      if (err) err.textContent = r.error;
-      return null;
-    }
-    inp.removeAttribute('aria-invalid');
-    if (err) err.textContent = '';
+  // 読めない欄：bad.hh＝家計の欄・bad.fac＝見積もりの欄（家計が読めなければ両方、見積もりだけなら見積もりの答えだけを止める）
+  var bad = { hh: [], fac: [] };
+  function readAmount(inp, warui) {
+    var r = Y.field(inp, inp.dataset.unit, warui);
+    if (r.bad) bad[inp.dataset.hh ? 'hh' : 'fac'].push({ inp: inp, name: r.name });
     return r.value;
   }
+  function names(a) { return a.map(function (b) { return b.name; }); }
 
   function readInput() {
-    hasError = false;
+    bad = { hh: [], fac: [] };
     var facilities = $$('[data-fac]').map(function (card, i) {
       var f = {
         name: (card.querySelector('[data-f="name"]').value.trim() || (i ? 'B施設' : 'A施設')),
@@ -85,8 +78,12 @@
         var rec = { inclusion: inc };
         if (inc === 'separate') {
           rec.amount = readAmount(it.querySelector('[data-i="amount"]'));
-          rec.amountHigh = readAmount(it.querySelector('[data-i="amountHigh"]'));
+          // 「多い月」がふだんの額より少ない時は、黙って捨てずに知らせる（2026-12-25）
           rec.visits = readAmount(it.querySelector('[data-i="visits"]'));
+          rec.amountHigh = readAmount(it.querySelector('[data-i="amountHigh"]'), function (v) {
+            var futsuu = rec.amount === null ? null : it.dataset.key === 'escort' ? (rec.visits === null ? null : rec.amount * rec.visits) : rec.amount;
+            return v !== null && futsuu !== null && v < futsuu ? 'ふだんの月の金額（' + R.yen(futsuu) + '）より少なくなっています。多い月の金額を入力してください。' : '';
+          });
           rec.certainty = it.querySelector('[data-i="certainty"]').value;
         }
         f.items[it.dataset.key] = rec;
@@ -106,17 +103,18 @@
     current = readInput();
     var hi = K.householdIncome(current.household);
     var hh = current.household;
-    $('#hh-i-line').textContent = hi.spouseHeld
+    var ng = bad.hh.length > 0;
+    // 家計の欄が読めない間は、途中の式も出さない（「1,5」が「家族の手取り0円」になっていた・2026-12-25）
+    $('#hh-i-line').textContent = ng ? '' : hi.spouseHeld
       ? '家族の手取りは、まだ計算に加えていません。生活費も入れると、家の暮らしに必要な分を先に取って計算できます。'
       : (hi.livingKnown && hi.I !== null
         ? '本人の手取り' + R.yen(hh.incomeSelf) + '＋家族の手取り' + R.yen(hh.incomeSpouse || 0) + '−家族の生活費' + R.yen(hh.spouseLiving) + '＝毎月介護に使える手取り' + R.yen(hi.I)
         : '');
-    var errLine = hasError ? '<p class="warn"><strong>！のある欄は、今の結果に含まれていません。</strong>修正すると反映されます。</p>' : '';
-    $('#budget-result').innerHTML = errLine + R.renderBudget(current);
-    $('#budget-echo').textContent = R.renderBudgetEcho(current);
+    $('#budget-result').innerHTML = ng ? Y.stop(names(bad.hh)) : R.renderBudget(current);
+    $('#budget-echo').textContent = ng ? '' : R.renderBudgetEcho(current);
     var sp = $('.stepper'); // 進み具合（1入力→2結果→3施設を探す）：予算が出たら「2 結果」まで進める
-    if (sp) sp.dataset.at = K.budget(current.household).ready ? '2' : '1';
-    $('#result').innerHTML = errLine + R.renderScreen(current);
+    if (sp) sp.dataset.at = !ng && K.budget(current.household).ready ? '2' : '1';
+    $('#result').innerHTML = ng || bad.fac.length ? Y.stop(names(bad.hh.concat(bad.fac))) : R.renderScreen(current);
   }
 
   /* ---------- 架空の例・全部消す ---------- */
@@ -169,8 +167,20 @@
     sheet.dataset.mode = mode;
     document.body.dataset.print = mode;
   }
-  function doPrint(mode) { fillSheet(mode); window.print(); }
+  // 紙（.sheet）を刷るのは、ボタンから来た時と、見本を出している時だけ。ブラウザの「印刷」からは、画面の中身がそのまま出る（body.kami の印・style.css の @media print）
+  // 読めない欄がある間は、額の入る紙を刷らない・見本も出さない（直す欄へ連れて行く）。見学の質問の紙は額が無い＝いつでも刷れる
+  function tomeru(mode) {
+    update();
+    var b = mode === 'checklist' ? null : (mode === 'facility' ? bad.fac : bad.hh.concat(bad.fac))[0];
+    if (!b) return false;
+    for (var e = b.inp.parentNode; e; e = e.parentNode) if (e.tagName === 'DETAILS') e.open = true;
+    b.inp.focus();
+    return true;
+  }
+  function doPrint(mode) { if (tomeru(mode)) return; fillSheet(mode); document.body.classList.add('kami'); window.print(); }
+  window.addEventListener('afterprint', function () { document.body.classList.remove('kami'); });
   function openPreview(mode) {
+    if (tomeru(mode)) return;
     fillSheet(mode);
     previewMode = mode;
     document.body.classList.add('previewing');
@@ -190,6 +200,7 @@
   /* ---------- つなぐ ---------- */
   document.addEventListener('input', function (e) { if (e.target.closest('#app')) update(); });
   document.addEventListener('change', function (e) { if (e.target.closest('#app')) update(); });
+  Y.hirakuPrint();
   $('#btn-add').addEventListener('click', function () { addFacility('B施設'); update(); });
   $('#btn-demo').addEventListener('click', loadDemo);
   $('#btn-reset').addEventListener('click', function () { clearAll(false); });
