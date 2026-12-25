@@ -1,0 +1,81 @@
+/* 町田市の特養の申し込み（machida-tokuyo.html）だけの見た目（2026-12-25 web-coder）。
+   色・字の大きさ・余白・部品は style.css の物をそのまま使う。ここにあるのは、このページにしか無い並べ方だけ（名前は全部 mc-） */
+@media screen {
+  .app.mi .mc-br { display: none; } /* スマホだけの折れ目（mc-pc は PC だけ） */
+  .app.mi [aria-labelledby] > h2 { scroll-margin-top: 16px; }
+
+  /* ---- 頭の答え3行とボタン2つ ---- */
+
+  /* ---- 申し込める人 ---- */
+  .app.mi .mc-midashi { margin: 24px 0 8px; font-weight: 700; }
+  .app.mi .mc-midashi + ul { margin-top: 0; }
+  .app.mi h3 + .mc-midashi { margin-top: 0; }
+  .app.mi #riyuu > ol + p { margin-top: 1em; }
+
+  /* ---- 施設の一覧（地区ごとの表） ---- */
+
+  .app.mi .mc-dake { display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+
+  /* ---- 点数の質問 ---- */
+  .app.mi .tk-name > .sub { display: block; margin: 0; }
+  .app.mi .mc-kimari { margin: 4px 0 4px; font-size: 16px; font-weight: 700; }
+  .app.mi .tk-group .mc-soe { margin: 6px 0 20px; padding-left: 14px; border-left: 3px solid var(--ito); } /* 札の下の説明：すぐ上の札に寄せ、次の札から離す */
+  .app.mi .mc-dame { margin: 8px 0 12px; padding: 14px 16px; background: var(--shu-bg); border: 1.5px solid var(--shu); border-radius: var(--r); font-size: 16px; line-height: 1.75; }
+  .app.mi .mc-dame::before { content: "！ "; color: var(--shu); font-weight: 700; }
+
+  /* ---- 結果 ---- */
+  .app.mi #mc-kekka .res-main > p { margin: 12px 0 0; }
+  .app.mi #mc-kekka .res-main > p:first-child { margin-top: 0; }
+  .app.mi #mc-kekka .tk-max { display: inline-block; }
+  .app.mi .mc-obi { display: grid; grid-template-columns: 1fr 1fr; margin: 20px 0; height: 60px; }
+  .app.mi .mc-kyotsu { display: grid; place-items: center; margin: 0; background: linear-gradient(to right, var(--ai) 0 var(--n), #fff var(--n)); border: 1.5px solid var(--ai); border-radius: 2px 0 0 2px; }
+  .app.mi .mc-kyotsu > span { padding: 1px 8px; background: #fff; border: 1px solid var(--ai); border-radius: 2px; font-size: 16px; font-weight: 700; line-height: 1.5; white-space: nowrap; } /* 濃い所と白い所の両方の上で読めるよう、白い札に */
+  .app.mi .mc-shisetsu { display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 0 4px; margin: 0; border: 1.5px dashed var(--ai); border-left: 0; border-radius: 0 2px 2px 0; background: transparent; font-size: 16px; font-weight: 700; line-height: 1.35; text-align: center; }
+  .app.mi #mc-kekka > h3, .app.mi .rule-cards + h3.mc-tel-h { margin-top: 60px; }
+  .app.mi .mc-kiku p, .app.mi .mc-tel p { margin: 0; }
+  .app.mi .mc-mae { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+  .app.mi .mc-kiku p:not(.mc-mae) { font-weight: 700; }
+  .app.mi.mi.mi.mi.mi .mc-kiku .mc-mae + p { text-align: start !important; } /* 『』の長い1行だけ、字の間が開いた＝左にそろえる */
+  .app.mi #mc-kekka + h3 { margin-top: 64px; }
+
+  /* ---- 電話の表・お金の3つのリンク ---- */
+}
+@media screen and (min-width: 1024px) {
+  .app.mi [aria-labelledby="h-ichiran"] > .tbl-wrap + h3 { margin-top: 56px; }
+}
+@media screen and (min-width: 761px) {
+  .app.mi .mc-shorui, .app.mi .mc-kiku, .app.mi .mc-tel { table-layout: fixed; }
+  .app.mi .mc-shorui thead th:nth-child(1) { width: 26%; }
+  .app.mi .mc-shorui thead th:nth-child(2) { width: 142px; }
+  .app.mi .mc-kiku thead th:first-child { width: 22%; }
+  .app.mi .mc-tel thead th:first-child { width: 36%; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi br.mc-br { display: inline; }
+  .app.mi br.mc-pc { display: none; }
+  .app.mi .mc-ban { display: block; } /* 出典の版と日付は、名前の下の行に */
+
+  /* 施設の一覧：1行目に施設と電話、2行目に場所・定員・部屋を小さく */
+
+  /* 見出しの列を帯にして、中身を下に積む（左に小さい題・右に中身） */
+  .app.mi .mc-naka, .app.mi .mc-naka tbody, .app.mi .mc-naka tr, .app.mi .mc-naka th { display: block; }
+  .app.mi .mc-naka thead { display: none; }
+  .app.mi .mc-naka tbody th { border-bottom: 0; padding: 8px 12px; }
+  .app.mi .mc-naka tr + tr th { border-top: 0; }
+  .app.mi .mc-naka td { display: grid; grid-template-columns: var(--l, 48px) minmax(0, 1fr); column-gap: 12px; padding: 8px 12px; border-bottom: 0; }
+  .app.mi .mc-naka td:last-child { border-bottom: 1px solid var(--ito); }
+  .app.mi .mc-naka td::before { content: attr(data-l); font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .app.mi .mc-kiku { --l: 78px; }
+  .app.mi .mc-kiku tr + tr td:first-child { border-top: 0; }
+  .app.mi .mc-tel td { display: block; }
+  .app.mi .mc-tel td::before { display: none; }
+  .app.mi #mc-kekka .res-main > p { font-size: 16px; line-height: 1.7; }
+  .app.mi #mc-kekka .res-main > p.tk-sum { font-size: 20px; }
+  .app.mi #mc-kekka .res-main > p { margin-top: 8px; }
+  .app.mi #mc-kekka .res-main > p.tk-sum { margin-top: 0; }
+  .app.mi #mc-kekka .mc-obi { margin: 20px 0; }
+}
+@media print {
+  .app.mi br:is(.mc-br, .mc-pc) { display: none; }
+  .app.mi .mc-dake { display: block; font-weight: 400; }
+}

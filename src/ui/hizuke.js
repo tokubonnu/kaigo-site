@@ -23,4 +23,10 @@
   if (root.addEventListener) ['beforeprint', 'pageshow', 'focus'].forEach(function (t) { root.addEventListener(t, kaeru); });
   // 入れ直した時は、ほかの部品（もどる税金の印刷の紙が、ページの文を写す）より先に替える＝capture
   if (root.document.addEventListener) { root.document.addEventListener('visibilitychange', kaeru); ['input', 'change'].forEach(function (t) { root.document.addEventListener(t, kaeru, true); }); }
+  // 出典の「○件の資料を見る」：日付で隠した資料の分は数えない（data-ken＝件数の字・市の特養のページ 2026-12-25）。隠すのは市ごとの js なので、全部動いた後に数える
+  if (root.addEventListener) root.addEventListener('DOMContentLoaded', function () {
+    Array.prototype.forEach.call(root.document.querySelectorAll('[data-ken]'), function (e) {
+      e.textContent = Array.prototype.filter.call(e.closest('details').querySelectorAll('.src-list > li'), function (li) { return !li.hidden; }).length;
+    });
+  });
 })(typeof window !== 'undefined' ? window : this);

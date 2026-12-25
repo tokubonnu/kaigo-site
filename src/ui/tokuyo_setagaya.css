@@ -1,0 +1,135 @@
+/* 世田谷区の特養の申し込み（setagaya-tokuyo.html）だけの見た目（2026-12-25）。
+   色・字の大きさ・余白・部品は style.css の物を使う。ここにあるのは、このページにしか無い並べ方だけ */
+@media screen {
+  /* ---- 頭のすぐ下の札（すでに申し込んでいる人へ）＝注意の色。答えの箱と同じ形で、色だけ違う ---- */
+  .app.mi .st-koushin { background: var(--cha-bg); border-radius: var(--r); padding: var(--aki-tate) var(--aki-hako); }
+  .app.mi .st-koushin h2 { font-size: 20px; font-family: var(--sans); color: var(--cha); margin: 0 0 12px; }
+  .app.mi .st-koushin p { margin: 0 0 .6em; }
+  .app.mi .st-koushin :last-child { margin-bottom: 0; }
+
+  /* ---- 札の題（小見出しの下の札） ---- */
+  .app.mi .rule h4 { margin: 0 0 8px; font-size: 18px; font-weight: 700; line-height: 1.5; color: var(--ai); }
+  .app.mi .rule > .tbl-wrap:last-child { margin-bottom: 12px; }
+
+  /* ---- 点数を数える所 ---- */
+  .app.mi .st-naka { margin: 12px 0 0; padding: 4px 0 0 20px; border-left: 3px solid var(--ai-line); }
+  .app.mi .st-naka .st-zen { margin: 0; font-weight: 700; }
+  .app.mi .st-naka > .tbl-wrap:last-child { margin-bottom: 0; }
+  .app.mi .st-kazu :is(th, td) { padding: 8px 4px; white-space: nowrap; }
+  .app.mi .st-kazu th { width: 5em; }
+  .app.mi .st-kazu td { text-align: center; font-variant-numeric: tabular-nums; }
+
+  /* ---- 施設を選ぶ欄 ---- */
+  .app.mi .st-erabu { display: grid; gap: 24px; margin: var(--box-gap) 0; }
+  .app.mi .st-erabu[hidden] { display: none; }
+  .app.mi .st-erabu .field { gap: 10px; }
+  .app.mi .st-erabu > p { margin: 0; }
+
+  /* ---- 1つの施設の結果：帯（人数の長さ）→ 3つの人数 → 番号の幅 → 何か月待つか ---- */
+  .app.mi .st-kekka { margin-top: 12px; padding: var(--aki-tate) var(--aki-hako); background: var(--paper); border-radius: var(--r); }
+  .app.mi .st-kekka > h3 { margin: 0; font-size: 20px; }
+  .app.mi .st-kekka > p { margin: 0 0 4px; }
+  .app.mi .st-kekka > .st-heya { margin: 4px 0 calc(var(--box-gap) - 4px); font-size: 16px; color: var(--ink-2); }
+  .app.mi .st-obi { display: flex; height: 28px; border: 1px solid var(--ai); border-radius: var(--r); overflow: hidden; }
+  .app.mi .st-obi > span { flex: 1 1 0; min-width: 3px; }
+  .app.mi .st-obi > span + span { border-left: 1px solid var(--ai); }
+  .app.mi .st-ue { background: var(--ai); }
+  .app.mi .st-on { background: var(--kaki); } /* 帯の色も大田と同じ：上＝藍・同じ点数帯＝柿・下＝白 */
+  .app.mi .st-sh { background: var(--paper); }
+  .app.mi .st-hanrei { list-style: none; margin: calc(var(--box-gap) - 4px) 0 20px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 32px; }
+  .app.mi .st-hanrei li { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 17px; --soroe: 0; }
+  .app.mi .st-hanrei strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .app.mi .st-iro { flex: none; width: 18px; height: 18px; border: 1px solid var(--ai); border-radius: 2px; }
+  .app.mi .st-kekka > .st-ban { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.5; --soroe: 0; }
+  .app.mi .st-ban strong { margin-left: .3em; font-size: 28px; color: var(--ai); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .app.mi .st-kekka > .st-ban + p { margin-top: 4px; }
+  .app.mi #st-total .tk-max { display: inline-block; margin-left: 4px; white-space: nowrap; }
+  /* 結果の前に1回だけ出す3行 */
+  .app.mi .st-mae { margin: 32px 0; }
+  .app.mi .st-mae > p { margin: 0 0 8px; }
+  .app.mi .st-mae > :last-child { margin-bottom: 0; }
+  /* 区の外の施設の印 */
+  .app.mi .st-kugai { display: inline-block; padding: 0 8px; border: 1px solid var(--cha-line); border-radius: 2px; background: var(--paper); color: var(--cha); font-family: var(--sans); font-size: 15px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+  /* 要介護1・2の大事な注意：上の文から線で離す */
+  .app.mi .res-main > .st-chui { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ai-line); }
+  .app.mi #st-kekka > .st-yomikata { margin-top: 12px; }
+  .app.mi.mi #st-hoka + .src { margin-top: 24px; } /* 開いた箱のすぐ下の出典（くっついていた） */
+  .app.mi.mi.mi.mi.mi :is(.st-machi, .st-machi *) { white-space: nowrap !important; } /* 「大久野231-1」：町の後ろの地名は割らない */
+  .app.mi.mi.mi.mi.mi td:has(> .st-machi) { text-align: start !important; }
+  .app.mi #st-kekka[hidden], .app.mi #st-hoka[hidden] { display: none; }
+
+  .app.mi .st-zenbu :is(td.st-su, thead th:nth-child(n+3)) { text-align: right; font-variant-numeric: tabular-nums; }
+  .app.mi .st-zenbu td:last-child { font-weight: 700; }
+}
+
+/* ---- 表：PC は横に並べ、細い画面は1行を1枚の札に（左の見出しを帯にして、下に「項目の名前（data-l）と中身」を並べる） ---- */
+@media screen {
+  .app.mi .st-seishiki { display: block; margin-top: 4px; font-size: 15px; font-weight: 400; line-height: 1.6; color: var(--ink-2); }
+  .app.mi .st-tojiru { margin: 20px 0 0; text-align: center; }
+  .app.mi .st-mado td:nth-child(2) { text-align: start; --soroe: 0; }
+}
+@media screen and (min-width: 861px) {
+  .app.mi .st-mado { table-layout: fixed; }
+  .app.mi .st-mado th:nth-child(1) { width: 10.8em; }
+  .app.mi .st-mado th:nth-child(3) { width: 13.4em; }
+  .app.mi .st-mado th:nth-child(4) { width: 10.2em; }
+  .app.mi .st-kawari { table-layout: fixed; }
+  .app.mi .st-kawari th:first-child { width: 48%; }
+}
+@media screen and (max-width: 860px) {
+  .app.mi .st-tate, .app.mi .st-tate tbody, .app.mi .st-tate tr, .app.mi .st-tate :is(th, td) { display: block; width: auto; }
+  .app.mi .st-tate thead, .app.mi .st-tate tr[hidden] { display: none; }
+  .app.mi .st-tate { border: 0; }
+  .app.mi .st-tate tr { padding: 12px 0; border-bottom: 1px solid var(--ito); }
+  .app.mi .st-tate tbody :is(th, td) { border: 0; }
+  .app.mi .st-tate tbody th { padding: 0; }
+  .app.mi .st-tate td { padding: 8px 0 0; }
+  .app.mi .st-tate td[data-l]::before { content: attr(data-l); display: block; font-size: 15px; font-weight: 700; color: var(--ink-2); line-height: 1.6; }
+  /* 電話はボタンの形（押せる高さ 48px） */
+  .app.mi .st-tel { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 4px; border: 1.5px solid var(--ai); border-radius: var(--r); background: var(--paper); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+  /* 選んだ数と点の表：「4つ以上」が1行で入るように、列の幅を中身に合わせる */
+  .app.mi .st-kazu5 th { width: auto; }
+  .app.mi .st-kazu5 :is(th, td) { padding: 8px 2px; }
+}
+/* 41施設の表：6列が入らない幅では、1施設を2行にまとめる（名前と順番／部屋と定員）。タブレットは2つずつ並べる */
+@media screen {
+  .app.mi .st-l, .app.mi .st-migi { display: none; } /* 幅の広い表は、列の頭に「順番の目安」がある */
+}
+@media screen and (max-width: 860px) {
+  .app.mi .st-hanrei { flex-direction: column; }
+  .app.mi .st-zenbu { display: block; border: 0; }
+  .app.mi .st-zenbu thead, .app.mi .st-zenbu .st-nin { display: none; }
+  .app.mi .st-zenbu tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; border-top: 1px solid var(--ito); }
+  .app.mi .st-zenbu tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--ito); }
+  .app.mi .st-zenbu tbody :is(th, td) { display: block; width: auto; padding: 0; border: 0; background: none; }
+  .app.mi .st-zenbu .st-jun { grid-column: 2; grid-row: 1; }
+  .app.mi .st-zenbu .st-he, .app.mi .st-zenbu .st-te { grid-row: 2; color: var(--ink-2); }
+  .app.mi .st-l { display: inline; }
+  .app.mi .st-migi { display: block; margin: 0 0 20px; font-weight: 700; } /* 列の頭が無い形：右の番号が何かを先に言う */
+}
+@media screen and (max-width: 760px) {
+  .app.mi .st-zenbu tbody { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (min-width: 861px) {
+  .app.mi .st-zenbu :is(th, td) { padding-left: 10px; padding-right: 10px; }
+  .app.mi .st-zenbu .st-he .st-cho { display: inline-block; } /* 「個室と／4人部屋の両方」の間でだけ折れる */
+  .app.mi .st-zenbu .st-te .st-cho { display: block; } /* 「区民枠」と人数を2行に＝定員の列を細くする */
+}
+@media screen and (min-width: 861px) and (max-width: 1023px) {
+  .app.mi .st-zenbu :is(th, td) { padding-left: 6px; padding-right: 6px; }
+}
+@media screen and (max-width: 600px) {
+  .app.mi #st-total .tk-max { margin-left: 0; }
+  .app.mi .st-naka { padding-left: 10px; }
+  .app.mi .st-naka .tk-opt { grid-template-columns: 24px minmax(0, 1fr); } /* 右に点の無い選び肢＝空の列の分も字に使う */
+}
+@media screen {
+  .app.mi br.st-br { display: none; }
+}
+@media screen and (max-width: 480px) {
+  .app.mi br.st-br { display: inline; }
+}
+@media print {
+  .app.mi br.st-br, .app.mi :is(.st-l, .st-migi) { display: none; }
+  .app.mi .st-seishiki { display: block; font-weight: 400; }
+}

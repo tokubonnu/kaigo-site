@@ -1,0 +1,108 @@
+/* 神戸市の特養の申し込み（kobe-tokuyo.html）だけの足し（2026-12-25）。
+   色・字の大きさ・空き・囲みは style.css の物をそのまま使う。ここは「札の付いた3行」「区のボタン」「印の付いた表」「質問の並べ方」だけ。
+   画面の決まり＝design_note_20261016.md §5・§6 */
+@media screen {
+
+  /* 区のボタン：10個＝PC 5つ×2段・スマホ 2つ×5段 */
+  .app.mi .kb-ku { list-style: none; padding: 0; margin: var(--box-gap) 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .app.mi .kb-ku a { display: flex; align-items: center; justify-content: center; min-height: 56px; border: 1.5px solid var(--ai); border-radius: var(--r); background: var(--paper); font-weight: 700; text-decoration: none; }
+  .app.mi .kb-ku a:hover { background: var(--surface); text-decoration: none; }
+  .app.mi .kb-btn { margin: 24px 0 0; }
+  .app.mi p + .kb-btn { margin-top: 16px; }
+  .app.mi .order > li:last-child { padding-bottom: 0; } /* 手順の最後の下も、ほかの段と同じ空き */
+  .app.mi #jijou > ol + ul { margin-top: 24px; } /* 4つの事情と、その下の案内を分ける */
+  .app.mi details.fold > ul:last-child { margin-bottom: 0; }
+
+  /* 書類の印：書く人で3つに分ける（色だけでなく、絵の形も違う） */
+  .app.mi .kb-shirushi { list-style: none; padding: 0; margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 16px; }
+  .app.mi .kb-shirushi li { display: flex; align-items: center; gap: 8px; }
+  .app.mi .kb-in { display: inline-grid; place-items: center; flex: none; width: 30px; height: 30px; border: 1.5px solid var(--ai); border-radius: 2px; }
+  .app.mi .kb-in .ic { width: 20px; height: 20px; }
+  .app.mi .kb-kaku { background: var(--ai); color: #fff; }
+  .app.mi .kb-cm { background: var(--ai-line); color: var(--ink); }
+  .app.mi .kb-utsushi { background: var(--paper); color: var(--ai); }
+  .app.mi .kb-na { display: flex; gap: 10px; align-items: flex-start; }
+  .app.mi .kb-dan :is(th, td) p { margin: 0; }
+  .app.mi .kb-dan td p + .kb-wake { margin-top: 8px; }
+  .app.mi .kb-wake { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .app.mi .kb-iu { font-weight: 700; }
+
+  /* 質問の選び肢 */
+  .app.mi .kb-opts { display: grid; gap: 8px 12px; }
+  .app.mi .kb-opts .tk-opt { margin: 0; }
+  .app.mi .tk-group .kb-tedori .tbl-wrap:last-child, .app.mi .tk-group .kb-tedori:has(> [data-until][hidden]) > ul { margin-bottom: 0; } /* 2027-04-01 から目安の表が無い時も同じ空き */
+  .app.mi .kb-tobi { margin: 12px 0 0; }
+  .app.mi .tk-group .sub + #kb-modotta { margin-top: -4px; }
+
+  /* 答え */
+  .app.mi .kb-mada { margin: 4px 0 0; }
+  .app.mi .kb-bun { margin: 12px 0 0; }
+  .app.mi .kb-ato { display: inline-block; white-space: nowrap; }
+  .app.mi .kb-tsugi { display: block; }
+  .app.mi .kb-mikata { margin: 16px 0 0; }
+  .app.mi .kb-link { margin: 8px 0 0; }
+  .app.mi .kb-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  .app.mi #kb-result .kb-kiku-h { margin: 48px 0 12px; }
+  .app.mi #kb-result .kb-kiku-h + .tbl-wrap { margin-top: 0; }
+  .app.mi .kb-ten, .app.mi .kb-ten + .tk-max { display: inline-block; white-space: nowrap; }
+  .app.mi .kb-ten + .tk-max { margin-left: 4px; }
+
+  /* お金の3つのリンク：どんな時かを上に小さく */
+}
+@media screen and (min-width: 601px) {
+  .app.mi .kb-opts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .kb-opts > .tk-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media screen and (min-width: 901px) {
+  .app.mi .kb-san { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app.mi .kb-go { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .app.mi .kb-opts:is(.kb-san, .kb-go) > .tk-opt:last-child:nth-child(odd) { grid-column: auto; }
+  .app.mi .kb-go .tk-opt { padding: 8px 10px; gap: 8px; }
+}
+@media screen and (min-width: 761px) {
+  .app.mi .kb-docs, .app.mi .kb-kiku, .app.mi .kb-dare { table-layout: fixed; }
+  .app.mi .kb-docs thead th:first-child { width: 38%; }
+  .app.mi .kb-docs thead th:last-child { width: 29%; }
+  .app.mi .kb-kiku thead th:first-child { width: 28%; }
+  .app.mi .kb-dare thead th:first-child { width: 46%; }
+  .app.mi .kb-meyasu :is(td, thead th:not(:first-child)) { text-align: right; }
+}
+@media screen and (max-width: 600px) {
+  .app.mi .kb-ku { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .kb-go { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .kb-go > .tk-opt:last-child { grid-column: 1 / -1; }
+  .app.mi .kb-shirushi { flex-direction: column; }
+  .app.mi #kb-result .tk-sum strong { font-size: 34px; }
+  .app.mi #kb-result .tk-max { margin-left: 0; }
+}
+@media screen and (max-width: 760px) {
+  /* 3列の表と「聞くこと」の表は、1行ごとに縦の塊にする（横に動かさなくても全部読める） */
+  .app.mi .kb-dan, .app.mi .kb-dan :is(tbody, tr, th, td) { display: block; }
+  .app.mi .kb-dan thead { display: none; }
+  .app.mi .kb-dan { border-top: 1px solid var(--ito); }
+  .app.mi .kb-dan :is(th, td) { border-top: 0; padding: 10px 12px; }
+  .app.mi .kb-saki { display: block; width: fit-content; }
+
+  .app.mi .kb-dan td::before, .app.mi .kb-kiku th::before { content: attr(data-k); display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+  .app.mi [aria-labelledby="h-docs"] .kb-dan th:first-child { width: auto; }
+  .app.mi .kb-docs td, .app.mi .kb-dare td { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); }
+  .app.mi .kb-docs td::before, .app.mi .kb-dare td::before { line-height: 1.8; }
+  .app.mi .kb-docs td + td { padding-top: 0; }
+  .app.mi .kb-docs td:not(:last-child) { border-bottom: 0; }
+  /* 目安の表：5列を、行ごとに2つずつ */
+  .app.mi .kb-meyasu, .app.mi .kb-meyasu :is(caption, tbody) { display: block; }
+  .app.mi .kb-meyasu thead { display: none; }
+  .app.mi .kb-meyasu tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--ito); }
+  .app.mi .kb-meyasu tbody tr:last-child { border-bottom: 0; }
+  .app.mi .kb-meyasu :is(th, td) { border: 0; }
+  .app.mi .kb-meyasu th { grid-column: 1 / -1; display: flex; }
+  .app.mi .kb-meyasu th::before { content: "要介護"; }
+  .app.mi .kb-meyasu td::before { content: attr(data-k); display: block; font-size: 15px; line-height: 1.5; color: var(--ink-2); }
+  .app.mi .kb-meyasu td:nth-child(2) { grid-column: 1 / -1; }
+  .app.mi .kb-meyasu td { padding-left: 8px; padding-right: 4px; font-size: 15px; }
+  .app:is(.mi, #mi) .kb-meyasu td, .app:is(.mi, #mi) .kb-meyasu td * { white-space: nowrap !important; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi .kb-dan tbody th { border-bottom: 0; padding-bottom: 4px; }
+  .app.mi .kb-dan tbody th + td { padding-top: 0; }
+}

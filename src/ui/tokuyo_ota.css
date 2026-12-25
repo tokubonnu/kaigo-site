@@ -1,0 +1,151 @@
+/* 大田区の特養の申し込み（ota-tokuyo.html）だけの見た目（2026-12-25 web-coder）。
+   色・字の大きさ・余白・部品は style.css の物をそのまま使う。ここにあるのは、このページにしか無い並べ方だけ（名前は全部 ot-） */
+@media screen {
+  .app.mi .ot-br { display: none; } /* スマホだけの折れ目 */
+
+  /* ---- 表 ---- */
+  .app.mi .ot-hito td ul { margin: 4px 0 0; }
+  .app.mi .ot-hito td ul > li + li { margin-top: 2px; }
+  .app.mi .ot-kikan { table-layout: fixed; }
+  .app.mi .ot-dasu a { display: inline-block; padding: 8px 0; margin: -8px 0; } /* 押せる高さ 44px 前後 */
+  .app.mi .ot-heya :is(th, td):nth-child(3) { white-space: nowrap; }
+  .app.mi .ot-heya td.kire, .app.mi .ot-heya td.kire * { text-align: start !important; } /* 施設の名前の並び：字の間を開かない（部品が両端をそろえる） */
+
+  .app.mi .ot-saki { display: block; width: fit-content; } /* 長いリンクは、いつも次の行の頭から */
+
+  /* ---- 6 質問 ---- */
+  .app.mi .tk-name > .sub { display: block; margin: 0; }
+  .app.mi .ot-setsu { margin: 0 0 8px; } /* 選び方・決まりの説明は本文の字。小さい灰色の字は、申込書の言葉だけ（どれが申込書の言葉か分かるように） */
+  .app.mi #ot-points .tk-group > legend:has(+ p) { padding-bottom: 8px; }
+  .app.mi .ot-chui { margin: 0 0 12px; font-size: var(--ji); color: var(--ink); } /* 説明＝本文の字（小さい灰色は、申込書の言葉だけ） */
+  .app.mi .ot-chui li { margin: 2px 0; }
+  .app.mi .tk-group > .ot-tobi { margin: var(--box-gap) 0 0; padding: 16px 20px; background: var(--surface); border: 1px dashed var(--field); border-radius: var(--r); color: var(--ink-2); }
+  .app.mi .ot-jouken { margin: 12px 0 0; }
+  .app.mi .ot-jouken a { display: inline-block; padding: 8px 0; }
+  .app.mi .ot-kimari { margin: 0 0 8px; font-size: 16px; font-weight: 700; } /* 点数の決まり：小さい字と見分ける */
+  .app.mi .ot-kumina { margin: 16px 0 8px; font-weight: 700; }
+  .app.mi .ot-narabi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .app.mi .ot-narabi .tk-opt { margin: 0; grid-template-columns: 24px minmax(0, 1fr); }
+  .app.mi .ot-narabi .tk-opt:has(input:disabled) { background: var(--surface); color: var(--ink-2); cursor: default; }
+  .app.mi .ot-row { margin-top: 20px; }
+  .app.mi .ot-dosa { margin: 0; font-weight: 700; }
+  .app.mi .ot-dosa .sub { font-weight: 400; margin-left: 4px; }
+  .app.mi .ot-sentaku { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .app.mi .ot-sentaku .tk-opt { margin: 0; gap: 8px; padding: 8px 12px; }
+  .app.mi .ot-futatsu { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .ot-legend { display: block; padding: 16px 0 8px; font-size: 18px; font-weight: 700; color: var(--ai); }
+
+  /* ---- 結果 ---- */
+  .app.mi .ot-kotowari { margin: 0; }
+  .app.mi #ot-total .ot-kotowari + .res-main { margin-top: var(--box-gap); }
+  .app.mi #ot-total .res-main > p { margin: 8px 0 0; }
+  .app.mi #ot-total .res-main > p:first-child { margin-top: 0; }
+  .app.mi #ot-total .res-main > .ot-hikui { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ai-line); } /* 要介護1・2の大事な注意：上の文から線で離す（世田谷と同じ） */
+  .app.mi .ot-ichi .tk-max, .app.mi #ot-total .tk-max, .app.mi .ot-hoka .tk-max { display: inline-block; margin-left: 4px; white-space: nowrap; }
+  .app.mi .ot-na { display: block; font-size: 19px; font-weight: 700; }
+  .app.mi .ot-me { display: inline-block; margin-right: 8px; font-size: 17px; }
+  .app.mi #ot-total .ot-ichi > .ot-dai { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ai-line); }
+  .app.mi .ot-dai .cap-num { margin-top: 0; }
+  .app.mi .ot-ichi .tk-sum strong { font-size: 28px; }
+  .app.mi #ot-total .cap-num { color: var(--ai); } /* 点数＝柿色・順番＝藍（3市で同じ。点数の色は川崎・横浜の結果と同じ） */
+  /* 横1本の帯：長さ＝人数。上の点数帯（藍）・同じ点数帯（柿）・下の点数帯（白）。すぐ下の3つに同じ印と字 */
+  .app.mi .ot-obi { display: flex; height: 20px; margin: 20px 0 var(--box-gap); border: 1px solid var(--ai); border-radius: 2px; overflow: hidden; background: #fff; }
+  .app.mi .ot-obi i { display: block; flex: 0 1 0; }
+  .app.mi .ot-obi .ue, .app.mi .ot-nin .ue::before { background: var(--ai); }
+  .app.mi .ot-obi .onaji, .app.mi .ot-nin .onaji::before { background: var(--kaki); }
+  .app.mi .ot-obi .onaji { min-width: 6px; }
+  .app.mi .ot-nin { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px 16px; }
+  .app.mi .ot-nin li { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 16px; font-variant-numeric: tabular-nums; }
+  .app.mi .ot-nin li::before { content: ""; flex: none; width: 14px; height: 14px; border: 1px solid var(--ai); }
+  .app.mi #ot-total > .note { margin: 0; }
+  .app.mi .ot-hoka { margin: 32px 0 0; font-size: 20px; }
+  .app.mi #ot-hyou:empty { display: none; }
+  .app.mi [aria-labelledby="h-points"] > h3 { margin-top: 64px; }
+
+  /* 順番の表：PC は5列・スマホは2列（番号の下に人数を小さく） */
+  .app.mi .ot-sp { display: none; }
+  .app.mi .ot-jun { table-layout: fixed; }
+  .app.mi .ot-jun :is(td, thead th + th) { text-align: right; }
+  .app.mi .ot-jun .ot-ban { font-weight: 700; white-space: nowrap; }
+  .app.mi .ot-jun .ot-kumi th { background: var(--result); color: var(--ai-deep); font-weight: 700; }
+  .app.mi .ot-jun tbody th { font-weight: 400; background: var(--paper); }
+  .app.mi .ot-ki { margin: var(--box-gap) 0 0; }
+}
+@media screen and (min-width: 1024px) {
+  .app.mi .ot-narabi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media screen and (min-width: 761px) {
+  .app.mi .ot-shorui, .app.mi .ot-heya, .app.mi .ot-tomeru { table-layout: fixed; }
+  .app.mi .ot-kikan thead th:first-child { width: 33%; }
+  .app.mi .ot-kikan thead th:last-child { width: 29%; }
+  .app.mi .ot-shorui thead th:first-child { width: 34%; }
+  .app.mi .ot-heya thead th:first-child { width: 22%; }
+  .app.mi .ot-heya thead th:nth-child(3) { width: 27%; }
+  .app.mi .ot-tomeru thead th:first-child { width: 18%; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi .ot-narabi .tk-opt { grid-template-columns: 22px minmax(0, 1fr); padding: 8px 4px 8px 8px; gap: 6px; font-size: 16px; line-height: 1.45; font-feature-settings: "palt"; letter-spacing: -.03em; }
+  .app.mi br.ot-br { display: inline; }
+  .app.mi .ot-kikan :is(th, td) { padding: 10px 8px; font-size: 15px; font-feature-settings: "palt"; letter-spacing: -.02em; }
+  .app.mi .ot-kikan thead th:nth-child(1) { width: 27.5%; }
+  .app.mi .ot-kikan thead th:nth-child(2) { width: 24%; }
+  .app.mi .ot-kikan thead th:nth-child(3) { width: 19.5%; }
+
+  /* 出す所：左に名前と場所、右に電話と受付 */
+  .app.mi .ot-dasu, .app.mi .ot-dasu tbody { display: block; }
+  .app.mi .ot-dasu thead { display: none; }
+  .app.mi .ot-dasu { border-top: 1px solid var(--ito); }
+  .app.mi .ot-dasu tr { display: grid; grid-template-columns: minmax(0, 1fr) 138px; border: 0; border-bottom: 1px solid var(--ito); padding: 10px 0; row-gap: 2px; }
+  .app.mi .ot-dasu :is(th, td) { border: 0; padding: 0 0 0 10px; background: none; font-size: 15px; }
+  .app.mi .ot-dasu tr > :nth-child(n+3) { padding-left: 0; }
+  .app.mi .ot-dasu tr > :nth-child(1) { grid-area: 1 / 1; }
+  .app.mi .ot-dasu tr > :nth-child(2) { grid-area: 2 / 1; }
+  .app.mi .ot-dasu tr > :nth-child(3) { grid-area: 1 / 2; }
+  .app.mi .ot-dasu tr > :nth-child(4) { grid-area: 2 / 2; }
+
+  /* 見出しの列を帯にして、中身を下に積む（左に小さい題・右に中身） */
+  .app.mi .ot-naka, .app.mi .ot-naka tbody, .app.mi .ot-naka tr, .app.mi .ot-naka th { display: block; }
+  .app.mi .ot-naka thead { display: none; }
+  .app.mi .ot-naka tbody th { border-bottom: 0; padding: 8px 12px; }
+  .app.mi .ot-naka tr + tr th { border-top: 0; }
+  .app.mi .ot-naka td { display: grid; grid-template-columns: var(--l, 48px) minmax(0, 1fr); column-gap: 12px; padding: 8px 12px; border-bottom: 0; white-space: normal; }
+  .app.mi .ot-naka td:last-child { border-bottom: 1px solid var(--ito); }
+  .app.mi .ot-heya { --l: 90px; }
+  .app.mi .ot-heya td:nth-child(2) { grid-template-columns: minmax(0, 1fr); }
+  .app.mi .ot-tomeru { --l: 92px; }
+  .app.mi .ot-naka td::before { content: attr(data-l); font-size: 15px; font-weight: 700; color: var(--ink-2); }
+
+  .app.mi.mi.mi .ot-sentaku .tk-name { text-align: center; } /* 丸と点数にそろえて真ん中 */
+  .app.mi .ot-sentaku .tk-opt { grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 4px; padding: 12px 4px; text-align: center; font-size: 16px; line-height: 1.45; }
+  .app.mi .ot-sentaku .tk-pt { font-size: 15px; }
+  .app.mi .ot-nin { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .app.mi #ot-total .cap-num { font-size: 36px; }
+  .app.mi .ot-me { display: block; margin: 0; }
+  .app.mi .ot-ichi .tk-max, .app.mi #ot-total .tk-max, .app.mi .ot-hoka .tk-max { margin-left: 0; } /* 次の行に下りた時、左の端をそろえる */
+
+  /* 順番の表：1行目に施設と番号、2行目に人数 */
+  .app.mi .ot-pc { display: none; }
+  .app.mi .ot-jun, .app.mi .ot-jun :is(thead, tbody) { display: block; }
+  .app.mi .ot-jun { border-top: 1px solid var(--ito); }
+  .app.mi .ot-jun tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; border: 0; border-bottom: 1px solid var(--ito); padding: 9px 12px; column-gap: 12px; }
+  .app.mi .ot-jun :is(th, td):not(.ot-pc) { display: block; width: auto; border: 0; padding: 0; background: none; }
+  .app.mi .ot-jun thead tr { background: var(--men-oku); }
+  .app.mi.mi.mi .ot-jun.ot-jun thead th { background: none; } /* 頭の行の色は行で付ける（字の後ろだけ別の色になっていた） */
+  .app.mi .ot-jun .ot-kumi { background: var(--result); }
+  .app.mi .ot-jun tbody .ot-kumi th, .app.mi .ot-jun td.ot-sp { grid-column: 1 / -1; }
+  .app.mi .ot-jun td.ot-sp { font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+}
+@media screen and (max-width: 350px) {
+}
+@media print { .app.mi .ot-sp { display: none; } }
+@media screen {
+  .app.mi #ot-shime { font-feature-settings: "palt"; }
+  .app.mi .ot-jun { background: var(--paper); }
+}
+@media screen and (min-width: 761px) {
+  .app.mi .ot-jun thead th:first-child { width: 28%; }
+  .app.mi .ot-jun thead th:nth-child(2) { width: 22%; }
+}
+@media print {
+  .app.mi br.ot-br { display: none; }
+}

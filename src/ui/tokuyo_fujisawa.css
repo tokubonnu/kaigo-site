@@ -1,0 +1,91 @@
+/* 藤沢市の特養の申し込み（fujisawa-tokuyo.html）だけの足し（2026-12-25）。
+   色・字の大きさ・空き・囲みは style.css の物をそのまま使う。ここは「札の付いた3行」「施設の表」「印の付いた並び」「お金のカード」だけ */
+@counter-style fj-maru { system: fixed; symbols: ① ② ③ ④; suffix: " "; }
+@media screen {
+  /* 頭の答え：札（どこに・何を・いつまでに）と文の3行。大田・神戸・世田谷と同じ形 */
+
+  /* 途中で割らない言葉（町の名前・電話・施設の名前など） */
+
+
+  /* 施設の表：待っている人と定員は同じ大きさ・同じ太さ。人数だけを大きくしない・色で強めない・棒を付けない（多い施設で「もう入れない」と早合点させない） */
+  .app.mi .fj-hyo :is(td, thead th:not(:first-child)) { font-variant-numeric: tabular-nums; }
+  .app.mi .fj-hyo :is(.fj-mat, .fj-tei) { font-size: 17px; }
+  .app.mi .fj-joken { font-size: 15px; font-weight: 400; line-height: 1.6; color: var(--ink-2); }
+  .app.mi .fj-hyo th .fj-cho { display: inline-block; }
+  .app.mi .fj-fukumu { display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+  .app.mi .fold + p { margin-top: 28px; } /* 閉じた「＋」のすぐ下の文が、開いた中身に見えないように */
+  .app.mi .fj-hyo [hidden] { display: none !important; }
+  .app.mi #fj-furui { margin: 0 0 12px; font-weight: 700; }
+  .app.mi .fj-tel a { font-size: 16px; }
+  .fj-nashi .app.mi ul[data-kae] { list-style: none; padding-left: 0; } /* 1行だけになる */
+  .app.mi :is(.fj-cta, [aria-labelledby="h-shorui"] :is(th, td)) .fj-cho { display: inline-block; }
+  .app.mi [data-nin] > h3:first-child { margin-top: 48px; }
+  .app.mi .example .fj-check { padding-left: 0; margin-bottom: 0; }
+  .app.mi h3 + .tbl-wrap:has(.fj-hyo) { margin-top: 0; } /* 組の名前は、自分の表に寄せる */
+  .app.mi .fj-zentai { table-layout: fixed; }
+  .app.mi .fj-zentai :is(td, thead th:not(:first-child)) { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* 印の付いた並び（①〜④は、2つ目の文が「①と同じ」と言うので番号の字のまま） */
+  .app.mi .fj-maru { list-style: fj-maru; padding-left: 2em; margin: 0 0 1em; }
+  .app.mi .fj-maru li + li { margin-top: .6em; }
+  .app.mi .fj-check { list-style: none; padding: 0; margin: 0; }
+  .app.mi .fj-check li { position: relative; padding-left: 34px; }
+  .app.mi .fj-check li + li { margin-top: .6em; }
+  .app.mi .fj-check .ic { position: absolute; left: 0; top: 3px; color: var(--ai); width: 24px; height: 24px; }
+  .app.mi .fj-btn { margin: 24px 0 8px; }
+
+  /* お金の3つのリンク：どんな時かを上に小さく */
+}
+@media screen and (min-width: 861px) {
+  .app.mi .fj-hyo { table-layout: fixed; }
+  .app.mi .fj-hyo :is(th, td) { padding-left: 8px; padding-right: 8px; }
+  .app.mi .fj-hyo thead th:nth-child(2) { width: 7em; }
+  .app.mi .fj-hyo thead th:nth-child(3) { width: 5.3em; }
+  .app.mi .fj-hyo thead th:nth-child(4) { width: 6.7em; }
+  .app.mi .fj-hyo thead th:nth-child(5) { width: 3.2em; }
+  .app.mi .fj-hyo thead th:nth-child(6) { width: 6.1em; }
+  .app.mi .fj-hyo thead th:nth-child(7) { width: 9.6em; }
+  .app.mi .fj-hyo :is(.fj-mat, .fj-mae, .fj-tei, thead th:nth-child(-n+4):not(:first-child)) { text-align: right; }
+}
+/* 細い画面だけの折り目（日付・名前・短い文が途中で割れない所で折る） */
+@media screen and (min-width: 861px) { .app.mi :is(.fj-sp, .fj-tb) { display: none; } }
+@media screen and (min-width: 601px) { .app.mi .fj-ss { display: none; } }
+/* 細い画面：1施設を1枚に。名前 → 待っている人と定員（同じ大きさで横に並べる） → 小さい字で前の年・部屋・町名 → 電話 */
+@media screen and (max-width: 860px) {
+  .app.mi .fj-hyo, .app.mi .fj-hyo tbody { display: block; border: 0; }
+  .app.mi .fj-hyo thead { display: none; }
+  .app.mi .fj-hyo tbody { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .fj-hyo tr { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-content: start; border-radius: var(--r); background: var(--men-oku); }
+  .app.mi .fj-hyo :is(th, td) { display: block; width: auto; border: 0; background: none; padding: 0 16px; }
+  .app.mi .fj-hyo th { grid-column: 1 / -1; padding: 16px 16px 0; }
+  .app.mi .fj-hyo :is(.fj-mat, .fj-tei) { grid-column: span 5; padding-top: 10px; font-weight: 700; }
+  .app.mi .fj-hyo .fj-tei { grid-column: span 7; padding-left: 0; }
+  .app.mi .fj-hyo tr:last-child:nth-child(odd) { grid-column: 1 / -1; } /* 奇数の時、最後の1枚は横いっぱい */
+  .app.mi .fj-mat { grid-row: 2; }
+  .app.mi .fj-tei { grid-row: 2; }
+  .app.mi .fj-hyo :is(.fj-mat, .fj-tei)::before { content: attr(data-l); display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+  .app.mi .fj-hyo td[data-f]::after { content: attr(data-f); display: block; font-size: 15px; font-weight: 400; line-height: 1.5; color: var(--ink-2); }
+  .app.mi .fj-hyo .fj-mae { grid-column: span 5; }
+  .app.mi .fj-hyo .fj-hey { grid-column: span 3; }
+  .app.mi .fj-hyo .fj-mac { grid-column: span 4; }
+  .app.mi .fj-hyo :is(.fj-mae, .fj-hey, .fj-mac) { padding-top: 6px; font-size: 15px; color: var(--ink-2); }
+  .app.mi .fj-hyo :is(.fj-hey, .fj-mac) { padding-left: 0; }
+  .app.mi .fj-hyo :is(.fj-mae, .fj-hey)::before { content: attr(data-l) " "; }
+  .app.mi .fj-hyo .fj-mac { text-align: right; }
+  .app.mi .fj-hyo .fj-tel { grid-column: 1 / -1; padding: 12px 16px 16px; }
+  .app.mi .fj-tel a { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 1.5px solid var(--ai); border-radius: var(--r); background: var(--paper); font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; text-decoration: none; }
+  /* 人数を出さない形（見せる最後の日の後） */
+  .fj-nashi .app.mi .fj-hyo .fj-tei { grid-column: 1 / -1; padding-left: 16px; }
+  .fj-nashi .app.mi .fj-hyo .fj-hey { grid-column: span 6; padding-left: 16px; }
+  .fj-nashi .app.mi .fj-hyo .fj-mac { grid-column: span 6; }
+}
+/* 2枚並べるのは、札の中の「2026年4月1日」が1行で入る幅から */
+@media screen and (max-width: 700px) { .app.mi .fj-hyo tbody { grid-template-columns: minmax(0, 1fr); } }
+@media screen and (max-width: 600px) {
+}
+@media screen and (max-width: 860px) {
+  .app.mi .fj-hyo :is(.fj-mat, .fj-mae) { padding-right: 0; white-space: nowrap; } /* 「2026年4月1日」を割らない */
+}
+@media print {
+  .app.mi :is(.fj-fukumu, .fj-joken) { display: block; font-weight: 400; }
+}

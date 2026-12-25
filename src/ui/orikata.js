@@ -157,6 +157,11 @@
   function start(win) {
     var doc = win.document;
     var TARGET = 'p, li, dd, dt, td, th, h3, h4, label, legend, figcaption, caption, summary, .ward-tbl thead th > span, .sheet h1, .lockline > span, .tk-name, .tk-name > .sub, .sg-addr > span:first-child, .ng-t > span, .ng-t > strong, .more-q a > span:not(.arr), .qlist a > span, .more-t, .more-items > span, .sum-name, .sum-sub, .sum-desc, .road-name, .road-sub, .road-cap-sub, .road-who, .pf-calc li > span, .hl-k, .fill, .wait-in, .brand-caption, .kwb-k, .src-wa, .gyou, .w-t > strong, .w-t > span';
+    /* 市の特養のページ（7市・頭に .kotae3 がある）だけの決まり（2026-12-26 絵の点検 1回目＝naiyou_b_20261224/80）：
+       ①短いかっこ（中が12字まで）と「2月26日（金）」は、途中で折らない。入らない時は、かっこ（日付）の手前で折る ②短いリンクも割らない
+       ③手順の太い字・選ぶ枠の字は、最後の行を1〜2字にしない。長いかっこは、ほかのページと同じ */
+    var SHI = !!doc.querySelector('.app.mi .kotae3'), MIJIKAI = /[0-9]+月[0-9]+日[（(][月火水木金土日][）)]|[（(][^（）()]{1,12}[）)]|[0-9]+ページ目|要(?:介護|支援)[0-9](?:[・〜][0-9])+/g;
+    if (SHI) TARGET += ', .order > li > strong:first-child, .st-na';
     var SKIP = '.src-to, .ad-zone:not(.ad-hiyou), .ad-slot, .ad-label, .sg-links-row, .cf-flow, .hero-cta, .tk-sum, .tk-pt, .cap-num, .stepper, .seg, .ward-tbl td, svg, button, select, option, .app h1, h2';
     var roots = Array.prototype.filter.call(doc.querySelectorAll('.app, .sheet'), Boolean);
     if (!roots.length || !doc.createTreeWalker || !seg) return;
@@ -191,10 +196,12 @@
         el.insertBefore(box, nodes[0]);
         nodes.forEach(function (n) { var t = n; while (t.parentNode !== el && t.parentNode !== box) t = t.parentNode; if (t.parentNode === el) box.appendChild(t); });
       });
+      if (SHI) rs.forEach(kakko);                                      // 格子のますは、字を1つの箱（.kire-in）に入れた後に包む（包みだけが別のますに飛び出さないように）
       rs.forEach(function (nodes) {
         var s = nodes.map(function (n) { return n.textContent; }).join('');
         if (s.trim().length < 4) return;
         var c = cuts(s), marks = [], pos = s.length, k, m;
+        if (SHI) s.replace(MIJIKAI, function (w, at) { for (var z = at + 1; z < at + w.length; z++) c[z] = 0; return w; });
         nodes.reduce(function (at, n) { var e = at + n.textContent.length; if (n.parentNode.closest('.kin')) for (var z = at + 1; z < e; z++) c[z] = 0; return e; }, 0);   // .kin（額の幅など）の中には折れ目を置かない
         // 空白・「・」など、もともと折れる所のうち、折らない所を包む（印を入れる前の字の位置で）
         var keep = [], got = [];                                        // got＝印で分かれた後の字の全部（端を測る）
@@ -225,6 +232,45 @@
       all = all.filter(function (x) { return x.el !== el && x.el.isConnected; });
       all.push({ el: el, runs: runs, key: '' });
     }
+    // 短いかっこ・曜日つきの日付を、1つの包み（.kakko）に入れる。字は変えない。リンクなどをまたいで、きれいに包めない物はそのまま
+    function kakko(ns) {
+      var s = ns.map(function (n) { return n.data; }).join(''), R = [], m; MIJIKAI.lastIndex = 0;
+      while ((m = MIJIKAI.exec(s))) R.push([m.index, m.index + m[0].length]);
+      R.reverse().forEach(function (r) {
+        function doko(at, owari) { for (var i = 0, p = 0; i < ns.length; p += ns[i].length, i++) if (owari ? at <= p + ns[i].length : at < p + ns[i].length) return [i, at - p]; }
+        var z = doko(r[1], true), a, n;
+        if (z[1] < ns[z[0]].length) { n = ns[z[0]].splitText(z[1]); ns.splice(z[0] + 1, 0, n); }
+        a = doko(r[0]);
+        if (a[1]) { n = ns[a[0]].splitText(a[1]); ns.splice(a[0] + 1, 0, n); a[0]++; }
+        var hajime = ns[a[0]], owari = ns[doko(r[1], true)[0]];
+        if (hajime.parentNode.closest('.kakko')) return;
+        var oya = hajime; while (!oya.contains(owari) || oya === hajime) { oya = oya.parentNode; if (hajime === owari) break; }
+        while (hajime.parentNode !== oya && !hajime.previousSibling) hajime = hajime.parentNode;
+        while (owari.parentNode !== oya && !owari.nextSibling) owari = owari.parentNode;
+        if (hajime.parentNode !== oya || owari.parentNode !== oya) return;
+        var sp = doc.createElement('span'); sp.className = 'kakko'; oya.insertBefore(sp, hajime);
+        while (sp.nextSibling && sp.lastChild !== owari) sp.appendChild(sp.nextSibling);
+      });
+    }
+    // その箱に入らない長さの包みは、割ってよい（せまい表のます・細い画面）
+    function kakkoHaba() {
+      if (!SHI || doc.documentElement.clientWidth < 240) return;
+      var K = Array.prototype.slice.call(doc.querySelectorAll('.kakko')).filter(function (k) { return k.getClientRects().length; });
+      K.forEach(function (k) { k.classList.remove('hiroi'); });
+      K.map(function (k) { var b = k.parentNode; while (/^(inline|contents)$/.test(getComputedStyle(b).display)) b = b.parentNode; return k.getBoundingClientRect().width > haba(b)[1] + 0.5; })
+        .forEach(function (w, i) { if (w) K[i].classList.add('hiroi'); });
+      hyouHaba();
+    }
+    // 表：包みのせいで表が画面の幅からはみ出す時は、長い包みから順にほどく（ほどいたら true）
+    function hyouHaba() {
+      var kawatta = false;
+      if (SHI) Array.prototype.forEach.call(doc.querySelectorAll('.app.mi .tbl-wrap'), function (w) {
+        if (w.scrollWidth <= w.clientWidth + 1) return;
+        Array.prototype.slice.call(w.querySelectorAll('.kakko:not(.hiroi)')).map(function (k) { return [k.getBoundingClientRect().width, k]; }).sort(function (a, b) { return b[0] - a[0]; })
+          .forEach(function (x) { if (w.scrollWidth > w.clientWidth + 1) { x[1].classList.add('hiroi'); kawatta = true; } });
+      });
+      return kawatta;
+    }
     // 数と単位・「CC BY 4.0」を1つに包む（普通の組み方の時も、ここだけは途中で折らない）
     var SU = new RegExp('CC BY 4\\.0|約?[0-9][0-9,.]*万[0-9][0-9,.]*円|確認を：|例：[0-9][0-9,]*|高額介護サービス費|NAGOYAかいごネット|[0-9]割負担|[0-9]+年[0-9]+か月(?:分)?|(?:安い|高い)施設|真ん中|月いくら|午[前後][0-9]+時|[0-9]+月[0-9]+日|(?:毎?月\\s?)?(?:約\\s?)?[0-9][0-9,.]*' + UNIT + '|毎月', 'g');
     function tsutsumu(node) {
@@ -254,17 +300,17 @@
     }
 
     /* 幅に合わせて、2番の印のどれを使うかを決める。測ってから、まとめて書く */
-    function fit() { masu(); kotoba(); honbunKumu(); hakoKumu(); }
-    // 表のますの、文になっている物（16字から）：言葉で折ると右が大きく空く＝本文と同じ組み方に（mitame.css の td.bun）
+    function fit() { kakkoHaba(); masu(); kotoba(); honbunKumu(); if (hyouHaba()) honbunKumu(); hakoKumu(); }
+    // 表のますの、文になっている物（16字から）：言葉で折ると右が大きく空く＝本文と同じ組み方に（mitame.css の td.bun）。ますの中が <p> の時は、その <p> ごとに見る。名前や日付が並ぶだけのます（data-namae）は、名前で折るまま
     function masu() {
       /* 縦に積む表：行の題と中身が上下に並んでいる表に、印を付ける（表の名前では見ない＝幅でも変わるので、置かれた形を見る）。
          題と中身の間の線は、mitame.css の .tatezumi が外す（設計メモ §6-2・点検＝余白の門の ⑲積） */
       Array.prototype.forEach.call(doc.querySelectorAll('.app.mi table'), function (t) {
         t.classList.remove('tatezumi');
-        if (Array.prototype.some.call(t.querySelectorAll('tbody tr > th:first-child'), function (h) { var d = h.nextElementSibling; if (!d) return false; var a = h.getBoundingClientRect(), b = d.getBoundingClientRect(); return a.height > 0 && b.height > 0 && b.top >= a.bottom - 2; })) t.classList.add('tatezumi');
+        if (Array.prototype.some.call(t.querySelectorAll('tbody tr > :is(th, td[role="rowheader"]):first-child'), function (h) { var d = h.nextElementSibling; if (!d) return false; var a = h.getBoundingClientRect(), b = d.getBoundingClientRect(); return a.height > 0 && b.height > 0 && b.top >= a.bottom - 2; })) t.classList.add('tatezumi');
       });
-      Array.prototype.forEach.call(doc.querySelectorAll('.app.mi .tbl:not(.quick, .plan, .quote, .ward-tbl, .zk-tbl) td'), function (e) {
-        if (!e.classList.contains('bun') && e.textContent.trim().length >= 16 && !/^[0-9,]+万?円/.test(e.textContent) && !/center|right|end/.test(getComputedStyle(e).textAlign)) e.classList.add('bun');
+      Array.prototype.forEach.call(doc.querySelectorAll('.app.mi .tbl:not(.quick, .plan, .quote, .ward-tbl, .zk-tbl) :is(td:not(:has(> p)), td > p)'), function (e) {
+        if (!e.closest('[data-namae]') && !e.classList.contains('bun') && e.textContent.trim().length >= 16 && !/^[0-9,]+万?円/.test(e.textContent) && !/center|right|end/.test(getComputedStyle(e).textAlign)) e.classList.add('bun');
       });
     }
     function kotoba() {
@@ -274,7 +320,7 @@
       all.forEach(function (x) {
         if (!x.el.getClientRects().length) return;
         if (!fresh(x.el)) { done.delete(x.el); stale.push(x.el); return; }
-        if (x.el.matches(KAMI) || (x.el.matches(HONBUN) || x.el.matches('td.bun')) && x.el.closest('.app.mi')) return;                              // 本文は下の honbunKumu
+        if (x.el.matches(KAMI) || (x.el.matches(HONBUN) || x.el.matches('.bun')) && x.el.closest('.app.mi')) return;                              // 本文は下の honbunKumu
         var cs = getComputedStyle(x.el), box = x.el.getBoundingClientRect();
         var inline = /^inline/.test(cs.display), host = inline ? x.el.parentElement : x.el;
         if (inline) { cs = getComputedStyle(host); box = host.getBoundingClientRect(); }
@@ -375,7 +421,7 @@
       var J = [];
       roots.forEach(function (root) {
         if (!root.matches('.app.mi, .sheet')) return;
-        Array.prototype.forEach.call(root.querySelectorAll(root.matches('.sheet') ? KAMI : HONBUN + ', td.bun'), function (el) {
+        Array.prototype.forEach.call(root.querySelectorAll(root.matches('.sheet') ? KAMI : HONBUN + ', td.bun, td > p.bun' + (SHI ? ', td.bun > .kire-in' : '')), function (el) {
           if (el.closest('.ad-zone:not(.ad-hiyou)') || !el.getClientRects().length) return;
           var cs = getComputedStyle(el); if (cs.textAlign !== 'justify' || HAKO.test(cs.display)) return;
           var h = haba(el), key = Math.round(h[1]) + '|' + cs.fontSize + '|' + el.textContent, k = kunda.get(el);
@@ -455,6 +501,8 @@
     function yomu(ns) {
       var s = ns.map(function (n) { return n.data; }).join(''), hito = [], c = cuts(s), kire = [], go = {}, i;
       HITO.forEach(function (re) { re.lastIndex = 0; var m; while ((m = re.exec(s))) { if (m[0].length > 1) hito.push([m.index, m.index + m[0].length]); } });
+      var katai = [];                                                      // 7市：割らない短いかっこ（その箱に入らない長さの物＝.hiroi は、ほかのかっこと同じに割ってよい）
+      if (SHI) s.replace(MIJIKAI, function (w, at) { var p = basho(ns, at); if (p && !p[0].parentNode.closest('.kakko.hiroi')) { katai.push(at); hito.push([at, at + w.length]); } return w; });
       Array.from(seg.segment(s)).forEach(function (t) { if (t.segment.trim().length > 1) for (i = 1; i < t.segment.length; i++) go[t.index + i] = 1; });   // go＝言葉の途中
       for (i = 1; i < s.length; i++) if (c[i] && !go[i] && !hito.some(function (h) { return h[0] < i && i < h[1]; })) kire.push(i);
       // uchi＝9字までのかっこの中の切れ目（「特例減額｜措置」のような漢字の続きは切らない）／kire2＝段のない、言葉の境目ぜんぶ
@@ -463,7 +511,7 @@
         if (go[i] && !(/[てで]/.test(s[i - 1]) && /^(い[まるたな]|いただ)/.test(s.slice(i))) || hoka.some(function (h) { return h[0] < i && i < h[1]; }) || /[（(「『【〔]/.test(s[i - 1]) || /[、。，．）)」』】〕？！?!・ー〜\s]/.test(s[i])) continue;
         var yoi = /[・、。\s]/.test(s[i - 1]) || s[i] === '約' || /高額介護$/.test(s.slice(0, i)) && /^サービス費/.test(s.slice(i)) || /[てで]/.test(s[i - 1]) && /^(い[まるたな]|いただ|くだ)/.test(s.slice(i)) || /[はがをにのでともへや]/.test(s[i - 1]) && !go[i - 1] && !/[はがをにでともへ]/.test(s[i]) || /[ぁ-ん]/.test(s[i - 1]) && !/[ぁ-ん]/.test(s[i]);
         var k = kakko.filter(function (h) { return h[0] < i && i < h[1]; })[0];
-        if (k) { if (yoi && i > k[0] + 2 && i < k[1] - 2) uchi.push(i); }
+        if (k) { if (katai.indexOf(k[0]) >= 0) continue; if (yoi && i > k[0] + 2 && i < k[1] - 2) uchi.push(i); }
         else if (yoi || /[一-龠々]/.test(s[i - 1]) !== /[一-龠々]/.test(s[i]) && !/[ぁ-ん]/.test(s[i])) kire2.push(i);
       }
       var doko = [];                                                       // 言葉の途中も入れた、割らない物と句読点のほかの全部（右が2字までの行だけに使う）
@@ -559,7 +607,7 @@
         for (var g = 0; g < n; g++) {
           var ns = tsuzuki(el, true, true)[g], L = gyou(ns); if (L.length < 2) continue;
           var q = yomu(ns), s = q.s, A = L.map(function (k, i) { return i ? atama(ns, s, k.y) : 0; });
-          if (!L.some(function (k, i) { return i < L.length - 1 && ((migi - k.r) / fs > KAGIRI || /※$/.test(s.slice(0, A[i + 1]))); })) continue;
+          if (!L.some(function (k, i) { return i < L.length - 1 && ((migi - k.r) / fs > KAGIRI || /※$/.test(s.slice(0, A[i + 1])) || SHI && i === L.length - 2 && !tariru(s, A[i + 1])); })) continue;
           ns.forEach(function (t) { var b = t.previousSibling; if (b && b.className === 'hd') b.remove(); });
           Array.prototype.forEach.call(el.querySelectorAll('br.hd'), function (b) { if (ns.some(function (t) { return b.compareDocumentPosition(t) & 4; }) && ns.some(function (t) { return b.compareDocumentPosition(t) & 2; })) b.remove(); });
           el.classList.add('hakaru');
@@ -902,7 +950,7 @@
         list.forEach(function (m) {
           var own = m.target.nodeType === 1 && m.target.closest(TARGET);
           Array.prototype.forEach.call(m.addedNodes, function (n) {
-            if (n.nodeType === 1 && (n.tagName === 'WBR' || n.className === 'hd' || n.className === 'mae' || n.className === 'ow' || n.classList.contains('ori') || n.classList.contains('kire-in') || n.classList.contains('su') || n.classList.contains('kz') || n.classList.contains('ow2'))) return;
+            if (n.nodeType === 1 && (n.tagName === 'WBR' || n.className === 'hd' || n.className === 'mae' || n.className === 'ow' || n.classList.contains('ori') || n.classList.contains('kakko') || n.classList.contains('kire-in') || n.classList.contains('su') || n.classList.contains('kz') || n.classList.contains('ow2'))) return;
             if (n.nodeType === 1 && n.isConnected) { run(n); hit = true; }
             else if (n.nodeType === 3 && own && own.isConnected && (done.get(own) !== own.textContent || !fresh(own))) { mark(own); hit = true; }
           });

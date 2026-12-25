@@ -1,0 +1,176 @@
+/* 千葉市の特養の申し込み（chiba-tokuyo.html）だけの見た目（2026-12-25 web-coder）。
+   色・字の大きさ・余白・部品は style.css の物をそのまま使う。ここにあるのは、このページにしか無い並べ方だけ（名前は全部 cb-）。
+   画面の決まり＝design_note_20261016.md §5・§6 */
+@media screen {
+  .app.mi [hidden] { display: none !important; }
+  .app.mi .cb-iki { display: inline-block; }
+  .app.mi .cb-br, .app.mi .cb-pc { display: none; } /* スマホだけ・PC だけの折れ目。隠れている物は tokuyo_chiba.js が外す */
+  .app.mi .cb-tsugi { display: block; margin-top: 4px; }
+  .app.mi details.fold > :last-child { margin-bottom: 0; }
+
+  /* ---- 頭の答え3行 ---- */
+  /* 80点の話：入居の合格の線に見せない＝字は全部、本文と同じ大きさ・同じ色。2つは左右に並べて上下を付けない */
+  .app.mi .answer .cb-kotae + h3 { margin: 40px 0 8px; font-size: inherit; line-height: 1.7; }
+  .app.mi .answer .cb-kotae + h3 + p { margin-top: 0; }
+  .app.mi .cb-wakare { margin: var(--aki-hiraku) 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .cb-wakare > div { padding: 16px; background: var(--men-oku); border-radius: var(--r); }
+  .app.mi .cb-wakare dt { font-weight: 700; }
+  .app.mi .cb-wakare dd { margin: 4px 0 0; }
+
+  /* ---- 表の中の文と、印の付いた並び ---- */
+  .app.mi .cb-tate :is(th, td) p { margin: 0; }
+  .app.mi .cb-tate td p + p { margin-top: 4px; }
+  .app.mi .cb-hito td ul { margin: 12px 0; }
+  .app.mi .cb-btn { margin: 24px 0 0; }
+  .app.mi p + .cb-btn { margin-top: 16px; }
+  .app.mi .cb-btn + ul { margin-top: 24px; }
+  .app.mi .cb-check { list-style: none; padding: 0; margin: 0; }
+  .app.mi .cb-check li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .app.mi .cb-check li + li { margin-top: .6em; }
+  .app.mi .cb-check .ic { color: var(--ai); width: 24px; height: 24px; margin-top: 4px; }
+  .app.mi .denwa + details.fold { margin-top: 32px; }
+  .app.mi .cb-chuui { padding-left: 1.4em; margin: 0; }
+  .app.mi .cb-chuui li + li { margin-top: .6em; }
+
+  /* ---- 区の表 ---- */
+  .app.mi .cb-ku thead td { background: var(--men-oku); border-bottom: 0; }
+  .app.mi .cb-ku tbody :is(th, td) { vertical-align: middle; }
+  .app.mi .cb-ku .btn-line { display: flex; justify-content: space-between; width: 100%; min-height: 44px; padding: 4px 12px; font-size: 16px; white-space: nowrap; }
+  .app.mi .cb-ku .cb-goukei > * { border-top: 2px solid var(--ai-line); }
+  /* 数を出さなくなった後（2028年〜）の、区のボタンだけの並び */
+  .app.mi .cb-ku-dake { list-style: none; padding: 0; margin: var(--box-gap) 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .app.mi .cb-ku-dake .btn-line { display: flex; justify-content: space-between; width: 100%; }
+
+  /* ---- 待っている人の数 ---- */
+  .app.mi .cb-taiki p { margin: 0; }
+  .app.mi .cb-taiki p + p { margin-top: 4px; }
+  .app.mi .cb-taiki + .note { margin-top: 24px; }
+
+  /* ---- 質問 ---- */
+  .app.mi .cb-kumi > h3 { margin: 0 0 16px; padding: 10px 14px; background: var(--men-oku); border-radius: var(--r); }
+  .app.mi .cb-kumi + .cb-kumi { margin-top: 56px; }
+  /* 帯のすぐ下の質問（一人暮らしの人は、問11が無く問12が頭）は、上の線も空きも付けない */
+  .app.mi .cb-kumi > h3 + .tk-group, .app.mi .cb-kumi > h3 + .tk-group[hidden] + .tk-group { margin-top: 0; border-top: 0; }
+  .app.mi .cb-kumi > h3 + .tk-group legend, .app.mi .cb-kumi > h3 + .tk-group[hidden] + .tk-group legend { padding-top: 0; }
+  .app.mi .tk-name > .sub { display: block; margin: 0; }
+  .app.mi .tk-group > .cb-soe { margin: 4px 0 12px; font-size: 16px; line-height: 1.75; } /* うちの説明：小さい字（市の点数表の言葉）と見分ける */
+  .app.mi .tk-group > .sub + .cb-soe { margin-top: 0; }
+  .app.mi .tk-group:has(> .cb-soe) > legend { padding-bottom: 0; }
+  .app.mi .cb-opts { display: grid; gap: 8px 12px; }
+  .app.mi #cb-form .tk-opt { grid-template-columns: 24px minmax(0, 1fr); }
+  .app.mi .cb-opts .tk-opt { margin: 0; }
+
+  /* ---- 答え ---- */
+  .app.mi .cb-ten, .app.mi .cb-ato { display: inline-block; white-space: nowrap; }
+  .app.mi #cb-result .cb-ten strong { margin-left: 0; }
+  .app.mi .cb-mada { margin: 4px 0 0; }
+  .app.mi .cb-dekiru { margin: 12px 0 0; font-weight: 700; }
+  .app.mi .cb-jun { margin: 12px 0 0; }
+  .app.mi #cb-result .cb-kiku-h { margin: 48px 0 12px; }
+  .app.mi #cb-result .cb-kiku-h + .tbl-wrap { margin-top: 0; }
+  .app.mi .cb-iu { font-weight: 700; }
+  .app.mi .cb-minna { padding-left: 1.4em; margin: var(--box-gap) 0 0; }
+  .app.mi .cb-minna li + li { margin-top: .6em; }
+  .app.mi .cb-rei { margin-top: 32px; }
+
+  /* ---- お金の3つのリンク：どんな時かを上に小さく ---- */
+}
+@media screen and (min-width: 601px) {
+  .app.mi .cb-opts:not(.cb-naga) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .cb-opts:not(.cb-naga) > .tk-opt:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+@media screen and (min-width: 1024px) {
+  .app.mi br.cb-oru { display: none; } /* 広い時は1行に入る */
+  .app.mi br.cb-pc { display: inline; }
+  .app.mi .cb-opts.cb-naga { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .cb-opts:is(.cb-san, .cb-roku) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app.mi .cb-opts.cb-go { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+  .app.mi .cb-opts:is(.cb-san, .cb-go) > .tk-opt:last-child:nth-child(odd) { grid-column: auto; }
+  .app.mi .cb-go .tk-opt { padding: 8px; gap: 6px; }
+}
+@media screen and (min-width: 761px) {
+  .app.mi .cb-hito, .app.mi .cb-shorui, .app.mi .cb-iken, .app.mi .cb-kiku, .app.mi .cb-mittsu { table-layout: fixed; }
+  .app.mi .cb-hito thead th:first-child { width: 9.6em; }
+  .app.mi .cb-shorui thead th:first-child { width: 46%; }
+  .app.mi .cb-iken thead th:first-child { width: 34%; }
+  .app.mi .cb-ku-dake { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .app.mi .cb-ku-dake > :last-child { grid-column: 1 / -1; }
+  .app.mi .cb-kiku thead th:first-child { width: 31%; }
+  .app.mi .cb-mittsu thead > tr > :nth-child(1) { width: 9%; }
+  .app.mi .cb-mittsu thead > tr > :nth-child(3) { width: 20%; }
+  .app.mi .cb-mittsu thead > tr > :nth-child(5) { width: 11%; }
+  .app.mi .cb-mittsu thead td { background: var(--men-oku); border-bottom: 0; }
+  .app.mi .cb-ku :is(th, td) { white-space: nowrap; }
+  .app.mi .cb-ku :is(tbody td, thead th):is(:nth-child(2), :nth-child(3)) { text-align: right; font-variant-numeric: tabular-nums; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi .cb-wakare { grid-template-columns: minmax(0, 1fr); }
+  .app.mi .cb-saki { display: block; width: fit-content; }
+  .app.mi br.cb-br { display: inline; }
+
+  /* 見出しの列を帯にして、中身を下に積む（data-l があれば、左に小さい題・右に中身） */
+  .app.mi .cb-tate, .app.mi .cb-tate :is(tbody, tr, th, td) { display: block; }
+  .app.mi .cb-tate thead { display: none; }
+  .app.mi .cb-tate { border-top: 1px solid var(--ito); }
+  .app.mi .cb-tate.cb-tate tbody th:first-child { width: auto; }
+  .app.mi [aria-labelledby="h-docs"] .cb-tate th:first-child { width: auto; } /* 共通の「書類の表の左の列 52.5%」を外す */
+  .app.mi .cb-tate tbody th { border-top: 0; border-bottom: 0; padding: 10px 12px; }
+  .app.mi .cb-tate td { border-top: 0; border-bottom: 0; padding: 10px 12px; }
+  .app.mi .cb-tate td[data-l] { display: grid; grid-template-columns: 6em minmax(0, 1fr); column-gap: 12px; padding: 4px 12px; }
+  .app.mi .cb-tate th + td[data-l] { padding-top: 10px; }
+  .app.mi .cb-tate td:last-child { border-bottom: 1px solid var(--ito); padding-bottom: 10px; }
+  .app.mi .cb-tate td[data-l]::before { content: attr(data-l); font-size: 15px; font-weight: 700; color: var(--ink-2); }
+  .app.mi .cb-iken td[data-l] { grid-template-columns: 1.6em minmax(0, 1fr); padding: 10px 12px; }
+  .app.mi .cb-iken td[data-l] > p { grid-column: 2; }
+  .app.mi .cb-iken td[data-l]::before { grid-row: 1; line-height: 1.95; }
+  .app.mi .cb-kiku td[data-l] { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+
+  /* 区の表：区の名前とボタンを1行目、施設の数と定員を2行目、これから増える分を3行目に */
+  .app.mi .cb-ku, .app.mi .cb-ku tbody { display: block; }
+  .app.mi .cb-ku thead { display: none; }
+  .app.mi .cb-ku { border-top: 1px solid var(--ito); }
+  .app.mi .cb-ku tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; border: 0; border-bottom: 1px solid var(--ito); padding: 12px; }
+  .app.mi .cb-ku :is(th, td) { display: block; border: 0; padding: 0; background: none; }
+  .app.mi .cb-ku tr > th { order: 1; flex: 1 1 auto; align-self: center; font-size: 18px; white-space: nowrap; }
+  .app.mi .cb-ku tr > :last-child { order: 2; flex: none; margin-bottom: 4px; }
+  .app.mi .cb-ku td[data-l] { order: 3; font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .app.mi .cb-ku tr > :nth-child(4) { order: 4; flex: 0 0 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; }
+  .app.mi .cb-ku td[data-l]::before { content: attr(data-l); display: inline-block; margin-right: 8px; font-size: 15px; font-weight: 400; color: var(--ink-2); }
+  .app.mi .cb-ku td .cb-iki { grid-column: 2; }
+  .app.mi .cb-ku .btn-line { width: auto; gap: 8px; }
+  .app.mi .cb-ku .cb-goukei { background: var(--result); }
+  .app.mi .cb-ku .cb-goukei > * { border: 0; } /* 縦に積む形では、ますごとの線を出さない */
+}
+@media screen and (max-width: 600px) {
+  .app.mi .cb-go, .app.mi .cb-roku { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app.mi .cb-go > .tk-opt:last-child { grid-column: 1 / -1; }
+  .app.mi #cb-result .tk-sum strong { font-size: 34px; }
+  .app.mi #cb-result .tk-max { display: inline-block; margin: 0; line-height: 1.5; }
+  .app.mi #cb-form .tk-name { font-feature-settings: "palt"; }
+}
+@media screen and (min-width: 761px) and (max-width: 1023px) {
+  .app.mi .cb-ku :is(th, td) { padding-left: 8px; padding-right: 8px; }
+}
+@media screen {
+  /* 長い（最大◯点）は、点のすぐ下に1行で。次の文とは広く空ける（どの幅でも） */
+  .app.mi #cb-result .tk-sum:has(.cb-nagai) { line-height: 1.3; }
+  .app.mi #cb-result .tk-max:has(.cb-nagai) { display: block; margin: -3px 0 0; font-size: 15.5px; line-height: 1.4; white-space: nowrap; }
+  .app.mi #cb-result .tk-sum:has(.cb-nagai) + p { margin-top: 20px; }
+}
+@media screen {
+  .app.mi #cb-form .sub { font-feature-settings: "palt"; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi .cb-tate tbody th { padding-bottom: 4px; }
+  .app.mi .cb-tate th + td, .app.mi .cb-tate th + td[data-l] { padding-top: 0; }
+  .app.mi .cb-go .tk-opt { padding-left: 8px; padding-right: 8px; gap: 8px; }
+}
+@media screen and (min-width: 761px) {
+  .app.mi .answer .cb-wakare { margin: 28px 0; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi .answer .cb-wakare { margin: 20px 0; }
+}
+@media print {
+  .app.mi br:is(.cb-br, .cb-pc) { display: none; }
+}

@@ -1,0 +1,106 @@
+/* 横須賀市の特養の申し込み（yokosuka-tokuyo.html）だけの足し（2026-12-25・神戸市のページの作りを元にした）。
+   色・字の大きさ・空き・囲みは style.css の物をそのまま使う。ここは「札の付いた3行」「施設の表」「数の札」など、このページの並べ方だけ（名前は全部 yk-） */
+@media screen {
+  /* 頭の答え：札（どこに・何を・いつまでに）と文の3行 */
+  .app.mi details.fold > :is(ul, p, .tbl-wrap):last-child { margin-bottom: 0; }
+
+  /* 施設の表：地区の帯の下に施設。電話は押せる高さ・途中で折らない */
+  .app.mi .yk-shisetsu .yk-chiku th { background: var(--result); color: var(--ai-deep); }
+  .app.mi .yk-shisetsu tbody th { background: var(--paper); }
+  .app.mi .yk-shisetsu :is(th, td) { vertical-align: middle; }
+  .app.mi .yk-tel { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .app.mi .yk-shisetsu .yk-telbox { padding-top: 2px; padding-bottom: 2px; white-space: nowrap; }
+  .app.mi .yk-sp, .app.mi .yk-br { display: none; }
+
+  .app.mi .yk-hp { margin: 24px 0 0; }
+  .app.mi .yk-jijou .yk-hidari { background: var(--surface); font-weight: 700; }
+  .app.mi .yk-btn { margin: 24px 0 0; }
+  .app.mi p + .yk-btn { margin-top: 16px; }
+  .app.mi .yk-order > li:last-child { padding-bottom: 0; }
+  .app.mi .yk-check { list-style: none; padding: 0; margin: 0; }
+  .app.mi .yk-check li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .app.mi .yk-check li + li { margin-top: .6em; }
+  .app.mi .yk-check p { margin: 0; }
+  .app.mi .yk-check .ic { color: var(--ai); width: 24px; height: 24px; margin-top: 4px; }
+
+  .app.mi .yk-dan :is(th, td) p { margin: 0; }
+  .app.mi .yk-iu { font-weight: 700; }
+  .app.mi .yk-itsumo { display: block; width: fit-content; } /* 文の後ろに付けると途中で折れるリンク：いつも次の行に */
+  .app.mi .tbl .yk-masu { margin: 0; }
+
+  /* 質問 */
+  .app.mi .yk-opts { display: grid; gap: 8px 12px; }
+  .app.mi .yk-opts .tk-opt { margin: 0; }
+  .app.mi .tk-group .yk-yomu { margin: 4px 0 0; font-size: 16px; line-height: 1.7; }
+  .app.mi .tk-group .yk-yomu:has(+ .tk-opt) { margin-bottom: 12px; }
+  /* 長い選び肢：言葉のまとまりを自分で決める（tk-pt＝折り方の部品が中に印を入れない名前） */
+  .app.mi .yk-ku { white-space: normal; font-weight: inherit; color: inherit; }
+  .app.mi .yk-ku > span { display: inline-block; white-space: nowrap; }
+  .app.mi .yk-ku > .yk-tsuzuki { white-space: normal; } /* 入る幅なら1行・細い画面では中で折る */
+
+  /* 答え */
+  .app.mi .yk-ten, .app.mi .yk-ten + .tk-max { display: inline-block; white-space: nowrap; }
+  .app.mi .yk-kekka > p { margin: 10px 0 0; }
+  .app.mi .yk-kekka > p:first-child { margin-top: 0; }
+  .app.mi .yk-kekka > .yk-link { margin-top: 0; }
+  .app.mi .yk-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+  .app.mi #yk-result .yk-kiku-h { margin: 48px 0 12px; }
+  .app.mi #yk-result .yk-kiku-h + .tbl-wrap { margin-top: 0; }
+
+  /* 待っている人の数：4つとも同じ大きさ・同じ色 */
+  .app.mi .yk-kazu { list-style: none; padding: 0; margin: var(--box-gap) 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .app.mi .yk-kazu > li { padding: 20px; background: var(--men-oku); border-radius: var(--r); }
+  .app.mi .yk-kazu p { margin: 0; }
+  .app.mi .yk-kazu .yk-na { font-weight: 700; line-height: 1.6; }
+  .app.mi .yk-kazu .yk-su { font-size: 30px; font-weight: 700; line-height: 1.4; color: var(--ai); font-variant-numeric: tabular-nums; }
+  .app.mi .yk-kazu .yk-itsu { font-size: 15px; line-height: 1.7; color: var(--ink-2); }
+  .app.mi .yk-kazu .yk-chu { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ito); font-size: 16px; }
+  .app.mi .yk-kazu:has(> li:only-child) { grid-template-columns: minmax(0, 1fr); }
+
+  /* お金の3つのリンク：どんな時かを上に小さく */
+}
+@media screen and (min-width: 761px) {
+  .app.mi .yk-kiku, .app.mi .yk-jijou { table-layout: fixed; }
+  .app.mi .yk-kiku thead th:first-child { width: 28%; }
+  .app.mi .yk-jijou thead th:first-child { width: 58%; }
+  .app.mi .yk-shisetsu :is(td, th):nth-child(n+4) { text-align: right; }
+  .app.mi .yk-shisetsu .yk-chiku th { text-align: left; }
+}
+@media screen and (max-width: 760px) {
+  .app.mi .yk-saki { display: block; width: fit-content; }
+  .app.mi .yk-br { display: inline; }
+  .app.mi .yk-gyo, .app.mi .yk-order strong { display: block; }
+  .app.mi .yk-gyo + br, .app.mi .yk-tel + br { display: none; }
+  .app.mi .yk-gyo + br + .yk-tel { display: flex; width: fit-content; } /* 電話の時間・窓口の名前：1つのまとまりを1行に */
+  /* 表は1行ごとに縦の塊にする（横に動かさなくても全部読める） */
+  .app.mi .yk-dan, .app.mi .yk-dan :is(tbody, tr, th, td) { display: block; }
+  .app.mi .yk-dan thead { display: none; }
+  .app.mi .yk-dan { border-top: 1px solid var(--ito); }
+  .app.mi .yk-dan :is(th, td) { border-top: 0; padding: 10px 12px; }
+  .app.mi .yk-dan :is(td, th)[data-k]::before { content: attr(data-k); display: block; font-size: 15px; font-weight: 400; line-height: 1.6; color: var(--ink-2); }
+  .app.mi .yk-shorui td { display: grid; grid-template-columns: 5.4em minmax(0, 1fr); }
+  .app.mi .yk-shorui td::before { line-height: 1.8 !important; }
+  .app.mi .yk-shorui td + td { padding-top: 0; }
+  .app.mi .yk-shorui td:not(:last-child) { border-bottom: 0; }
+  /* 施設の表：1行目＝名前と電話・2行目＝住所と定員・3行目＝ユニット型 */
+  .app.mi .yk-shisetsu, .app.mi .yk-shisetsu tbody { display: block; }
+  .app.mi .yk-shisetsu thead { display: none; }
+  .app.mi .yk-shisetsu { border-top: 1px solid var(--ito); }
+  .app.mi .yk-shisetsu tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 6px 12px 10px; border: 0; border-bottom: 1px solid var(--ito); }
+  .app.mi .yk-shisetsu .yk-chiku { padding: 8px 12px; background: var(--result); }
+  .app.mi .yk-shisetsu :is(th, td) { border: 0; padding: 0; background: none; }
+  .app.mi .yk-shisetsu .yk-chiku th { grid-column: 1 / -1; }
+  .app.mi .yk-shisetsu tr > :nth-child(1) { grid-area: 1 / 1; }
+  .app.mi .yk-shisetsu tr > :nth-child(3) { grid-area: 1 / 2; }
+  .app.mi .yk-shisetsu tr > :nth-child(2) { grid-area: 2 / 1; }
+  .app.mi .yk-shisetsu tr > :nth-child(4) { grid-area: 2 / 2; text-align: right; }
+  .app.mi .yk-shisetsu tr > :nth-child(5) { grid-area: 3 / 1 / 4 / 3; text-align: right; font-size: 15px; color: var(--ink-2); }
+  .app.mi .yk-sp { display: inline; color: var(--ink-2); }
+  .app.mi .yk-kazu { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (max-width: 600px) {
+  .app.mi #yk-result .tk-max { margin-left: 0; }
+}
+@media print {
+  .app.mi .yk-sp, .app.mi .yk-br { display: none; }
+}

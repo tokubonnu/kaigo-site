@@ -1154,6 +1154,8 @@ wbr.off { display: none !important; }
 .kire.nagai .ori { white-space: normal; }
 .app .kire .kin, .app .kire .kin * { white-space: nowrap !important; } /* 額の幅・「（1食 約970円）」は割らない */
 .app .kire a.warazu { white-space: nowrap; } /* 短いリンクの名前は割らない（orikata.js が付ける） */
+.app a[href^="tel:"], .app a[href^="tel:"] * { white-space: nowrap !important; } /* 電話番号は途中で割らない（「03-／5744-1258」と割れた・2026-12-25 検品） */
+.app a[href^="tel:"] :is(wbr, br.hd) { display: none !important; }
 .kire.tsume .mamori { white-space: nowrap; } /* 右の端まで詰める本文：漢字の言葉・助けの言葉の途中では折らない */
 .kire.nagai wbr { display: none !important; }
 .kire.nagai.owari .ow, .kire.nagai.owari2 .ow2 { white-space: nowrap; }
@@ -1453,4 +1455,48 @@ wbr.off { display: none !important; }
   .tbl-band tr > td:first-child { grid-column: auto; }
   /* 印刷前の黒い帯：題を1段・ボタン2つを1段（家族用だけ「閉じる」が2段目に落ちていた） */
   .preview-bar > #preview-title { flex: 1 0 100%; text-align: center; }
+}
+@media screen {
+  /* 市ごとの特養のページ：頭の答えの札3行（どこに・何を・いつまでに）。どの市も同じ形にするため、ここの1か所（2026-12-25） */
+  .kotae3 { margin: 0 0 16px; border-bottom: 1px solid var(--rule); }
+  .kotae3 > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); column-gap: 16px; align-items: start; padding: 14px 0; border-top: 1px solid var(--rule); }
+  .kotae3 dt { justify-self: start; margin-top: 3px; padding: 2px 10px; border-radius: var(--r); background: var(--ai); color: #fff; font-size: 15px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+  .kotae3 dd { margin: 0; font-size: 18px; line-height: 1.75; }
+  /* 市のページの表：ますは狭いので、両端をそろえると字の間が開く（町田で直した決まりを全部の市に）。頭の札があるページ＝市のページ */
+  .app:has(.kotae3, .mc-kotae, .yk-fuda, .fj-kotae, .cb-kotae) .tbl.tbl .nagai { text-align: start !important; }
+  /* 「電話で聞くこと」（どの市も同じ形）：チェックの印と、そのまま電話で言える言葉。題（denwa-dai）は、並びを2つに分ける市だけ */
+  .denwa { list-style: none; padding: 0; margin: 0; }
+  .denwa > li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+  .denwa > li + li { margin-top: .6em; }
+  .app .denwa p { margin: 0; }
+  .denwa .ic { color: var(--ai); width: 24px; height: 24px; margin-top: 4px; }
+  .app h4.denwa-dai { margin: 0 0 12px; font-size: 17px; color: var(--ai); }
+  .app .denwa + h4.denwa-dai { margin-top: 32px; }
+  /* 頭の箱のボタン2つ・お金の段（大田・世田谷。先に組んだ5市は、同じ形が市の css にある） */
+  .app .answer .shi-cta { display: flex; flex-wrap: wrap; gap: 16px; }
+  .shi-cta .btn-line { min-height: 58px; padding: 12px 32px; font-size: 19px; }
+  .app .shi-okane a > span:not(.arr) { text-decoration: none; }
+  .shi-okane b { display: block; font-size: 15px; font-weight: 400; color: var(--ink-2); line-height: 1.6; }
+  .shi-u { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 4px; }
+  .shi-okane a:hover .shi-u { text-decoration-color: var(--ai); }
+  /* 「月いくら？ あと何回休める？」は「月いくら？」の後ろだけで折れる（どの市も・どの幅でも） */
+  .app [aria-labelledby="h-money"] a[href="ie-de-ikura.html"] span span span :is(wbr, br) { display: none !important; }
+  .app [aria-labelledby="h-money"] a[href="ie-de-ikura.html"] span span span { white-space: nowrap; }
+  /* 結果の箱の「要介護3以上は、点数に関係なく申し込めます。」＝どの市も点数のすぐ下 */
+  .app .res-main > .tk-dekiru { margin: 8px 0; }
+  /* 点数の結果の箱の終わり「次にする事」（どの市も同じ形） */
+  .app .res-main > .tsugi { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--ai-line); }
+  .app .tsugi > .tsugi-h { margin: 0 0 8px; font-weight: 700; color: var(--ai); }
+  .app .tsugi > ul { margin: 0; }
+  .app .tsugi a { display: block; width: fit-content; } /* 行き先はいつも次の行（どの市・どの幅でも同じ形） */
+}
+@media screen and (max-width: 760px) {
+  .kotae3 > div { grid-template-columns: minmax(0, 1fr); row-gap: 6px; }
+  .kotae3 dt { margin-top: 0; }
+  .kotae3 dd { font-size: 17px; }
+  .shi-cta .btn-line { font-size: 18px; min-height: 60px; }
+  /* 結果の箱の頭：題を上に置いて、点数と（最大◯点）を次の1行に（どの市も町田と同じ形） */
+  .tk-dai { display: block; line-height: 1.5; }
+  .app .res-main > .tk-sum > .tk-dai ~ strong { margin-left: 0; }
+  .app .res-main > .tk-sum > .tk-dai ~ * > strong { margin-left: 0; }
 }
