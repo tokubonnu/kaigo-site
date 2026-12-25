@@ -1353,6 +1353,7 @@ wbr.off { display: none !important; }
   .sg-now dt { font-size: 16px; font-weight: 700; color: var(--ink-2); }
   .sg-now dd { margin: 0; }
   .sg-now + .note { margin-top: 12px; }
+  .note + .p-aida { margin-top: 20px; } /* 小さい注のすぐ下に本文の段落が続く所（川崎の特養・区ごとの申し込み） */
   .sg .words-mini { margin-top: 12px; border-top: 0; }
   .sg-out { margin-top: 32px; }
   .sg-wait { margin: 0; padding: var(--pad); background: var(--surface); border: 1px dashed var(--field); border-radius: var(--r); color: var(--ink-2); }
